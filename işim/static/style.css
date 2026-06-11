@@ -1,0 +1,814 @@
+*{ margin:0;
+   padding:0;
+box-sizing: border-box;}
+/* Gece modu için temalar */
+:root {
+  --arka-plan: #ffffff;
+  --yazi-rengi: #000000;
+  --buton-rengi: #e0e0e0;
+}
+
+
+
+body {
+  margin: 0; /* Tarayıcının otomatik koyduğu boşlukları sıfırlar */
+  padding: 0;
+  overflow-x: hidden; /* SİHİR 1: Bütün sayfanın sağa kaymasını KESİNLİKLE engeller */
+ 
+  color: #6d1b47;
+  transition: 0.5s;
+  background-image: url('gunduzb.png'); 
+  background-repeat:repeat-y ; /* Resmin çoğalmasını YASAKLAR, tek parça bırakır */
+    background-size: 100% auto; /* O tek parçayı boşluk kalmayacak şekilde tüm ekrana yayar */
+    background-position: center; /* Resmin en güzel yerini (ortasını) odaklar */
+    background-attachment: scroll; /* Sen sayfayı aşağı kaydırsan da resim arkada sabit durur */
+}
+
+
+.mode-switch {
+  position: absolute;
+  left: 20px;
+  display: flex;
+  width: 80px;
+  height: 40px;
+  background-color: var(--buton-rengi);
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.selection-bg {
+  position: absolute;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+  z-index: 1;
+}
+
+[data-theme="dark"] .selection-bg {
+  transform: translateX(40px);
+}
+
+.icon { z-index: 2; } /* Gece modu ikonları için basit bir stil */
+
+   .baslık{
+    background-color: #f7b6d1;
+    color: rgb(228, 51, 139);
+    text-align: center;
+    padding: 45px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    }
+
+   .menu{
+     background-color: rgb(240, 150, 180);
+     color: rgb(170, 6, 74);
+     text-align: center;
+     display: flex;
+     justify-content: flex-start;
+     align-items: center;
+     padding: 0px 40px;
+     height: 60px;
+   }
+   .cizgibuton{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    z-index: 10;
+    min-width: 25px;
+   }
+   .cizgi{
+    width: 15px;
+    height: 2px;
+    background-color: rgb(223, 15, 136);
+    border-radius: 1px;
+ }
+
+   .menu ul{
+    list-style: none;
+   }
+   .cizgimenu{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+   }
+
+  .yanmenu{
+   margin-left: 20px;
+   opacity: 0;
+   visibility: hidden;
+   transform: translateX(-20px);
+    transition: 0.4s ease;
+
+  }
+  .yanmenu.aktif{
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+  }
+  
+  .menulink{
+    list-style: none;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    
+  }
+    .menulink li a{
+      text-decoration: none;
+      font-size: 20px;
+      color: rgb(223, 15, 136);
+      transition: 0.3s;
+      white-space: nowrap;
+      padding: 15px 24px;
+    }
+    .menulink li a:hover{
+      background-color:rgb(228, 113, 151);
+      border-radius: 5px;
+    }
+    .tamekransayfa{
+    display: none;
+    width: 100%;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 70px 20px 40px 20px;
+    background-color: transparent;
+}
+/* --- BAŞLIKLAR (H1, H2, H3) --- */
+h1, h2, h3 {
+    color: #8c235c; /* SİHİR 2: Başlıklar bir tık daha canlı, tatlı bir ahududu pembesi olsun */
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.9); /* SİHİR 3: Başlıkların arkasına beyaz gölge! Arka desenle karışmasını imkansız hale getirir. */
+}
+
+ .tamekransayfa.aktif{
+    display: block !important;
+}/* --- HAKKIMDA KISMI KUTUSU --- */
+.hakkimda-kapsayici div {
+    /* Hakkımda kısmındaki yazının arkasına çok hafif beyaz, yarı saydam bir cam efekti koyalım ki okumak yağ gibi aksın */
+    background-color: rgba(255, 255, 255, 0.6); 
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(109, 27, 71, 0.1); /* Hafif pembe bir gölge */
+}
+
+/* --- GÖRÜŞLERİNİZ (YORUMLAR) KISMI UYUMU --- */
+#yorumlar-listesi div {
+    background-color: rgba(255, 255, 255, 0.8) !important; /* Yorum kutularını tam beyaz değil, hafif saydam yapalım */
+    border-left: 4px solid #8c235c !important; /* Sol çizgi ahududu pembesi */
+    color: #6d1b47 !important; /* Yorum metinleri gül kurusu */
+}
+
+#yorumlar-listesi div strong {
+    color: #8c235c !important; /* İsimler belirgin pembe */
+}
+    
+    h2{
+      margin: 10px 20px;
+
+    }
+    p{
+      color: rgb(196, 8, 102);
+      margin: 10px 20px;
+      font-size: 18px;
+      font-family: engraversGothıcBT;
+      font-style: italic;   }
+
+
+.mode-btn {
+  width: 60px;
+  height: 30px;
+  border-radius: 15px; /* Tam yuvarlak */
+  border: none;
+  background: var(--bg-color); /* Temaya göre değişir */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2); /* Hafif derinlik */
+  cursor: pointer;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease, background 0.5s;
+}
+.card-container {
+  display: flex;
+  overflow-x: auto; /* Telefonda sağa kaydırma çıkarır */
+  gap: 20px;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.card-container::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  width: 200px; /* Telefonda kartlar çok ezilmesin diye sabit bir genişlik */
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  padding: 20px;
+  border: 2px solid var(--cizgiler);
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box; /* İç boşlukların kartı patlatmasını engeller */
+}
+.card-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.cardici {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  flex-grow: 1; /* Kartın geri kalanını kaplar, böylece buton hep en aşağıda kalır */
+}
+.cardici p {
+  font-family: engraversGothıcBT;
+  font-style: italic; 
+  color: #666666 ;
+  line-height: 1.6;
+  font-size: 15px;
+  height: 50px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+}
+h4 {
+  margin: 5px 0px 0px 5px;
+  color: #8c235c !important;
+}
+/* Yazı alanı uzayıp butonu hep en aşağı iter */
+ .card p { 
+  height: 50px; 
+  color: #6d1b47 !important ; 
+  line-height: 1.6; 
+  margin-bottom: 0; 
+  overflow: hidden; /* Bu boyu aşan yazıları dışarı taşırmaz, keser */
+  font-size: 15px;
+  /* 2. Hayalet Perde (Aşağı doğru silikleşme sihri) */
+  -webkit-mask-image: linear-gradient(to bottom, black 60%,transparent 100%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+} 
+h3 {
+    color: #8c235c !important; /* Kart içi başlıklarla takım olsun, cırtlak durmasın */
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.9) !important; /* Arkaya beyaz gölge (Daha dolgun ve okunaklı durur) */
+}
+
+/* Sağ Alt Köşedeki Buton */
+.card-btn {
+  align-self: flex-end; 
+  margin-top: auto;
+  padding: 8px 16px; 
+  font-size: 20px;
+  background-color: #fa6ab2; 
+  color: white; 
+  text-decoration: none; 
+  border-radius: 20px;
+  transition: background-color 0.3s ease; 
+  font-weight: bold; 
+}
+/* Kartın Üzerine Gelindiğinde (Hover Efekti) */
+.card:hover {
+  transform: translateY(-8px); /* Kartı hafifçe yukarı kaldırır */
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.12); /* Gölgesini belirginleştirir */
+}
+
+/* Butonun Üzerine Gelindiğinde (Hover Efekti) */
+.card-btn:hover {
+  background-color: #ff3399; /* O güzel pembeyi biraz koyulaştırır */
+}
+
+/* --- BİLGİSAYAR GÖRÜNÜMÜ (3'LÜ KÜTÜPHANE VE ORANTILI KÜÇÜLME) --- */
+@media (min-width: 768px) {
+  .card-container {
+    display: grid; /* Flex yerine ızgara sistemine geçer */
+    grid-template-columns: repeat(4, 1fr); /* Sayfayı tam 3 eşit parçaya böler */
+    overflow-x: hidden; /* Sağa kaydırmayı kapatır */
+    gap: 30px;
+    max-width: none; /* Kütüphanenin maksimum genişliği */
+    margin: 0; /* Sayfanın ortasına hizalar */
+    width: 100%;
+    padding: 20px 40px;
+  }
+
+  .card {
+    width: 100%; /* SİHİR 2: Sabit pikselleri unuttuk! Kutu ekranla beraber tıpkı bir resim gibi orantılı küçülür/büyür */
+    height: 100%; /* Tüm kartların boyunu eşitler */
+  }
+}
+
+.site-footer {
+    text-align: center;
+    padding: 30px 0;
+    border-top: 2px solid rgba(223, 33, 114, 0.2);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    color: #313030;
+    background-color: #fab4cd;
+}
+/* VİTRİN SİSTEMİ (Netflix Tarzı Kaydırma) */
+.vitrin-kapsayici {
+    display: flex; /* Kartları yan yana dizer */
+    overflow-x: auto; /* Sağa doğru kaydırmayı açar */
+    gap: 20px; /* Kartlar arası boşluk */
+    padding-bottom: 20px; /* Alt çubuk için biraz boşluk */
+    scroll-snap-type: x mandatory; /* Telefonda kaydırırken kartların tam oturmasını sağlar */
+}
+
+/* Vitrindeki Kartların Boyutları */
+.vitrin-kart {
+    min-width: 280px; /* Kartların ezilmesini engeller, hep bu boyutta kalırlar */
+    max-width: 300px;
+    flex: 0 0 auto; /* Kartların şeklini korur */
+    scroll-snap-align: start; /* Kaydırmada kartı hizalar */
+}
+
+/* KAYDIRMA ÇUBUĞUNU GÜZELLEŞTİRME (Sihirli Dokunuş) */
+.vitrin-kapsayici::-webkit-scrollbar {
+    height: 8px; /* Çubuğun kalınlığı */
+}
+
+.vitrin-kapsayici::-webkit-scrollbar-track {
+    background: var(--arka-plan); 
+    border-radius: 10px;
+}
+
+.vitrin-kapsayici::-webkit-scrollbar-thumb {
+    background: var(--cizgiler); /* Çubuğun rengi */
+    border-radius: 10px;
+}
+
+.vitrin-kapsayici::-webkit-scrollbar-thumb:hover {
+    background: var(--buton-kurdele); /* Üzerine gelince koyu pembe olsun */
+}
+.mail-butonu{
+ color: var(--buton-kurdele); /* Senin imza Hello Kitty pemben */
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-decoration: none; /* O standart, sıkıcı alt çizgiyi siler */
+    transition: all 0.3s ease; /* Renk geçişini yumuşatır */
+}
+
+/* ÜZERİNE GELİNDİĞİNDE (Hover Efekti) */
+.mail-butonu:hover {
+    color: var(--buton-hover); /* Daha koyu ve dikkat çekici bir pembeye dönüşür */
+    text-decoration: underline; /* Altını çizer... */
+    text-decoration-style: wavy; /* ...ama düz değil, tatlı dalgalı bir çizgiyle! */
+    text-decoration-color: var(--cizgiler); /* Çizginin rengi de Sakura pembesi olur */
+}
+.mode-btn:hover {
+  transform: scale(1.1); /* Üzerine gelince hafif büyüsün */
+}
+
+/* --- GÖRÜŞ BIRAKMA ALANI GENEL MODERN TASARIM --- */
+.yorum-birak-alani {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: rgba(255, 255, 255, 0.6); /* Gündüz modu cam efekti */
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(140, 35, 92, 0.15); /* Soft ahududu gölgesi */
+    text-align: center;
+}
+
+/* Giriş Uyarısı Kısmı */
+.giris-uyarisi p {
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+.giris-yap-btn {
+    background-color: #8c235c;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-bottom: 20px;
+}
+.giris-yap-btn:hover {
+    background-color: #6d1b47;
+    transform: translateY(-2px);
+}
+
+/* Modern Form İnputları (Kutu Çizgilerini Kaldırıyoruz) */
+.modern-form .input-grup {
+    margin-bottom: 20px;
+}
+.modern-form input,
+.modern-form textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid transparent;
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #6d1b47;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); /* İçeri doğru hafif derinlik */
+}
+
+/* Form kutusuna tıklanınca (Focus) oluşan o şık parlama efekti */
+.modern-form input:focus,
+.modern-form textarea:focus {
+    border: 2px solid #8c235c;
+    background-color: #ffffff;
+    box-shadow: 0 0 10px rgba(140, 35, 92, 0.2);
+}
+
+/* Gönder Butonu */
+.gonder-btn {
+    background-color: #6d1b47;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+.gonder-btn:hover {
+    background-color: #8c235c;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(140, 35, 92, 0.3);
+}
+
+/* --- GECE MODU (DARK THEME) UYUMU --- */
+[data-theme="dark"] .yorum-birak-alani {
+    background-color: rgba(26, 11, 46, 0.85) !important;
+    border: 1px solid #5a189a;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+[data-theme="dark"] .modern-form input,
+[data-theme="dark"] .modern-form textarea {
+    background-color: rgba(18, 5, 40, 0.8) !important;
+    color: #cbbce6 !important;
+    border: 1px solid #3a0d59;
+}
+[data-theme="dark"] .modern-form input:focus,
+[data-theme="dark"] .modern-form textarea:focus {
+    border-color: #CF0AA5 !important;
+    box-shadow: 0 0 15px rgba(207, 10, 165, 0.3);
+}
+[data-theme="dark"] .giris-yap-btn,
+[data-theme="dark"] .gonder-btn {
+    background-color: #9E4784 !important;
+}
+[data-theme="dark"] .giris-yap-btn:hover,
+[data-theme="dark"] .gonder-btn:hover {
+    background-color: #CF0AA5 !important;
+}
+
+
+/* KOYU MOD ARKA PLANI */
+[data-theme="dark"] body {
+    background-image: url('geceb.png'); 
+    background-repeat: repeat-y; 
+    background-size:100% auto; 
+    background-position: center; 
+    background-attachment: scroll;
+    
+}
+/* Gece modunda pembe alanlar da koyu olsun! */
+[data-theme="dark"] .baslık{
+ background-color: #120324; /* Görselin derinliğiyle aynı, simsiyah-mor (Bordo yerine) */
+  color: #ffb3d9; /* Yazılar açık uçuk pembe */
+  border-bottom: 1px solid #3a0d59; /* Altına çok hafif, zarif bir çizgi */
+  transition: 0.5s;
+}
+[data-theme="dark"] .menu,
+[data-theme="dark"] .cizgimenu{
+  background-color: #120324; /* Başlıkla birleşik, bütün dursun */
+  transition: 0.5s;
+  
+}
+[data-theme="dark"] .menulink li a {
+ color: #e599c9; /* Menü yazıları soft pembe */
+  background-color: transparent; /* Arkalarında renk kalmasın */
+}
+[data-theme="dark"] .menulink li a:hover {
+  background-color: #3a0d59; /* Üzerine gelince tatlı bir mor ışıltı yapsın */
+ 
+  border-radius: 5px; /* Biraz da köşeleri yumuşatalım ki şık dursun */
+}
+[data-theme="dark"] .tamekransayfa {
+  background-color: transparent; /* Koyu gri bir arka plan */
+  color: #cf0aa5; /* Yazılar da beyaz olsun */
+  transition: 0.5s;
+}
+/* --- GECE MODU ALT BAŞLIK (H3) UYUMU --- */
+[data-theme="dark"] h3 {
+    color: #e599c9 !important; /* Fosforlu pembe yerine göz yormayan, sakin ve soft pembe */
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8) !important; /* Arka planda kaybolmasın diye hafif karanlık gölge */
+}
+
+/* 🌟 KARANLIK MOD - KESİN ÇÖZÜM (MASTER RESET) 🌟 */
+
+/* 1. YORUMLAR BÖLÜMÜ (O patlayan beyaz kutuları zarif bir gece moruna çevirir) */
+[data-theme="dark"] #yorumlar-listesi div {
+    background-color: rgba(26, 11, 46, 0.85) !important; /* Yarı saydam asil mor */
+    color: #fce4ec !important; /* Yazılar açık uçuk pembe, çok rahat okunur */
+    border-left: 4px solid #9E4784 !important; /* Sol kenardaki çizgi neon mor */
+}
+[data-theme="dark"] #yorumlar-listesi div strong {
+    color: #ffb3d9 !important; /* İsimler biraz daha belirgin pembe */
+}
+
+/* 2. TÜM KARTLAR (Projeler ve Yazılar'daki o göz yoran fosforlu pembeyi siler) */
+[data-theme="dark"] .card {
+    background-color: rgba(26, 11, 46, 0.85) !important; /* Arka planla kaynaşan cam efekti */
+    border: 1px solid #9E4784 !important; /* Kenarlara ince, şık bir neon çerçeve */
+}
+[data-theme="dark"] .card h4 {
+    color: #ffb3d9 !important; /* Başlıklar net okunur */
+}
+[data-theme="dark"] .card p {
+    color: #fce4ec !important; /* İçerik metni açık renk */
+}
+[data-theme="dark"] .card-btn {
+    background-color: #9E4784!important; /* Butonlar neon mor */
+    color: #fce4ec!important; /* Buton yazısı bembeyaz */
+}
+[data-theme="dark"] .card-btn:hover {
+    background-color: #ffb3d9 !important; 
+    color: #120324 !important; 
+}
+
+/* 3. HAKKIMDA SAYFASI (Koyu kırmızı kutuyu ve okunamayan cırtlak yazıları düzeltir) */
+[data-theme="dark"] .hakkimda-kapsayici div {
+    background-color: rgba(26, 11, 46, 0.85) !important; /* İçerik kutusu yarı saydam mor */
+    border-color: #9E4784 !important; 
+}
+[data-theme="dark"] .hakkimda-kapsayici p,
+[data-theme="dark"] .hakkimda-kapsayici h3 {
+    color: #fce4ec !important; /* Yazı rengi aydınlık olsun ki arka planda kaybolmasın */
+}
+[data-theme="dark"] .etiketler span {
+    background-color: #9E4784 !important; /* Yetenek etiketleri şık neon mor olsun */
+    color: #ffffff !important;
+}
+
+/* 4. GENEL YAZI GARANTİSİ (Ekranda okunamayan hiçbir pembe yazı kalmasın) */
+[data-theme="dark"] h2, 
+[data-theme="dark"] p {
+    color: #fce4ec !important;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8) !important; /* Yazıların arkasına çok hafif gölge (okunmayı %100 artırır) */
+}
+/* 5. FOOTER (ALT BİLGİ) KISMI UYUMU */
+[data-theme="dark"] .site-footer {
+    background-color: #120324 !important; /* En üstteki menüyle aynı derin, asil gece moru */
+    color: #ffb3d9 !important; /* Yazı rengi aydınlık, uçuk pembe */
+    border-top: 2px solid #9E4784 !important; /* Üstüne çok şık ince bir neon mor çizgi */
+    transition: background-color 0.5s ease, color 0.5s ease; /* Geceye geçerken yumuşak bir geçiş yapsın */
+}
+/* --- GECE MODU ARAMA ÇUBUĞU (SOĞUK ALT TONLU) --- */
+[data-theme="dark"] #aramaKutusu, 
+[data-theme="dark"] #aramaProjeler {
+    background-color: rgba(18, 5, 40, 0.85) !important; /* Kırmızımsı değil, mavi ağırlıklı soğuk gece moru */
+    color: #cbbce6 !important; /* Yazılar sıcak pembe yerine buzlu, soğuk bir lila */
+    border: 2px solid #5a189a !important; /* Çerçeve sıcak mürdüm yerine soğuk ve derin bir menekşe moru */
+    box-shadow: 0 4px 15px rgba(28, 5, 50, 0.4) !important; /* Arkasına soğuk tonlu hafif bir gölge */
+}
+
+/* Arama çubuğunun içindeki "Hikaye veya proje ara..." yazısının (placeholder) rengi */
+[data-theme="dark"] #aramaKutusu::placeholder, 
+[data-theme="dark"] #aramaProjeler::placeholder {
+    color: #8c7fa6 !important; /* Soğuk alt tonlu silik lila */
+}
+[data-theme="dark"] {
+  --arka-plan: #1A0B2E;    /* Görselin derinliğiyle uyumlu */
+  --metin-rengi: #FFB3D9;  /* Okunabilirliği yüksek açık pembe */
+  --kart-arkaplan: #4B0141; /* Görseldeki koyu mor tonu */
+  --vurgu-rengi: #CF0AA5;
+}
+/*#yazilarim{ /* Senin pembe alanının class'ı veya id'si neyse onu yaz 
+  background-color: #ff66b2; /* Kendi pembe tonun 
+  width: 100%;
+  height: auto; /* SİHİR 1: İçine kart eklendikçe sonsuza kadar uzar! 
+  min-height: 100vh; /* Ekranı en az kaplasın 
+  padding: 50px 0; /* Kartların en altında nefes alacak bir boşluk bırakır 
+  overflow: hidden; /* Taşmaları engeller 
+  box-sizing: border-box; 
+} */
+
+/* --- TELEFON GÖRÜNÜMÜ (NETFLIX VİTRİNİ) --- */
+/* --- ÖZEL UYARI MESAJI (GÜNDÜZ MODU) --- */
+#ozel-hata-mesaji {
+    background-color: #ffb3d9; /* Tatlı bir pembe arka plan */
+    color: #6d1b47; /* Gül kurusu yazı rengi */
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    border: 2px dashed #8c235c; /* Kesik çizgili şık bir çerçeve */
+    animation: titreme 0.3s ease-in-out; /* Hata verince hafifçe titresin */
+}
+
+/* Hata mesajı çıktığında tatlı bir titreme animasyonu (Sihirli dokunuş!) */
+@keyframes titreme {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* --- ÖZEL UYARI MESAJI (GECE MODU) --- */
+[data-theme="dark"] #ozel-hata-mesaji {
+    background-color: #3a0d59 !important; /* Geceye uygun koyu mor */
+    color: #ffb3d9 !important;
+    border-color: #CF0AA5 !important;
+}
+/* --- GİRİŞ VE PANEL GENEL TASARIMI --- */
+.giris-kapsayici, .kurucu-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 20px;
+}
+
+.giris-kutu, .yazi-editoru {
+    background: rgba(255, 255, 255, 0.7); /* Cam efekti */
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 40px;
+    width: 100%;
+    max-width: 500px;
+    border: 2px solid #8c235c;
+    box-shadow: 0 10px 30px rgba(140, 35, 92, 0.2);
+    text-align: center;
+}
+
+.yazi-editoru {
+    max-width: 800px; /* Yazı alanı daha geniş olsun */
+}
+
+/* Giriş Alanları */
+.input-alani, .panel-input-grup {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.input-alani i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8c235c;
+}
+
+.input-alani input, .panel-input-grup input, .panel-input-grup textarea, .panel-input-grup select {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border-radius: 15px;
+    border: 1px solid #ffb3d9;
+    background: white;
+    color: #6d1b47;
+    outline: none;
+    transition: 0.3s;
+}
+
+.panel-input-grup input, .panel-input-grup textarea, .panel-input-grup select {
+    padding-left: 15px; /* Panelde ikona gerek yok, tam genişlik */
+}
+
+/* Butonlar */
+.giris-btn, .paylas-btn {
+    background: #6d1b47;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+}
+
+.paylas-btn { background: #9E4784; }
+.taslak-btn {
+    background: transparent;
+    border: 2px solid #9E4784;
+    color: #9E4784;
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+/* --- GECE MODU UYUMU --- */
+[data-theme="dark"] .giris-kutu, [data-theme="dark"] .yazi-editoru {
+    background: rgba(26, 11, 46, 0.85) !important;
+    border-color: #5a189a !important;
+}
+
+[data-theme="dark"] .input-alani input, [data-theme="dark"] .panel-input-grup input, 
+[data-theme="dark"] .panel-input-grup textarea, [data-theme="dark"] .panel-input-grup select {
+    background: rgba(18, 5, 40, 0.8) !important;
+    color: #cbbce6 !important;
+    border-color: #3a0d59 !important;
+}
+
+[data-theme="dark"] .giris-btn, [data-theme="dark"] .paylas-btn {
+    background: #9E4784 !important;
+}
+/* --- GİRİŞ VE YAZAR PANELİ TASARIMI --- */
+.giris-kapsayici, .kurucu-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.giris-kutu, .yazi-editoru {
+    background: rgba(255, 255, 255, 0.7); /* Cam efekti */
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+    border: 2px solid #8c235c;
+    box-shadow: 0 10px 30px rgba(140, 35, 92, 0.2);
+    text-align: center;
+}
+
+.yazi-editoru {
+    max-width: 800px; /* Panel kısmı daha geniş */
+}
+
+.input-alani, .panel-input-grup {
+    margin-bottom: 20px;
+}
+
+.input-alani input, .panel-input-grup input, .panel-input-grup textarea, .panel-input-grup select {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid #ffb3d9;
+    background: white;
+    color: #6d1b47;
+    outline: none;
+    transition: 0.3s;
+    font-family: inherit;
+}
+
+.giris-btn, .paylas-btn {
+    background: #6d1b47;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+    font-size: 16px;
+}
+
+.taslak-btn {
+    background: transparent;
+    border: 2px solid #6d1b47;
+    color: #6d1b47;
+    padding: 13px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+/* --- GECE MODU UYUMU --- */
+[data-theme="dark"] .giris-kutu, [data-theme="dark"] .yazi-editoru {
+    background: rgba(26, 11, 46, 0.85) !important;
+    border-color: #5a189a !important;
+}
+
+[data-theme="dark"] .input-alani input, [data-theme="dark"] .panel-input-grup input, 
+[data-theme="dark"] .panel-input-grup textarea, [data-theme="dark"] .panel-input-grup select {
+    background: rgba(18, 5, 40, 0.8) !important;
+    color: #cbbce6 !important;
+    border-color: #3a0d59 !important;
+}
+
+[data-theme="dark"] .giris-btn, [data-theme="dark"] .paylas-btn { background: #9E4784 !important; }
+[data-theme="dark"] .taslak-btn { border-color: #9E4784 !important; color: #9E4784 !important; }

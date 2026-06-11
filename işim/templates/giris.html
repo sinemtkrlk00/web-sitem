@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Aramıza Katıl 🎀</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+<header class="baslık" style="position: relative; display: flex; justify-content: center; align-items: center; height: 100px; padding: 0 20px; z-index: 100;">
+   
+   <button id="mode-toggle" class="mode-switch" style="border: none; background: transparent; cursor: pointer; padding: 0; position: absolute; left: 20px; z-index: 10;">
+      <img src="{{ url_for('static', filename='modgunduz.png') }}" class="icon ampul-acik" alt="Aydınlık Mod" style="width: 50px; height: auto;">
+      <img src="{{ url_for('static', filename='modgece.png') }}" class="icon ampul-kapali" style="display: none; width: 50px; height: auto;" alt="Karanlık Mod">
+   </button> 
+   
+   <strong style="position: relative; z-index: 10; color: var(--text-color); font-size: 1.5rem; text-align: center;">SİNEM TEKERLEK</strong>
+
+   <img src="{{ url_for('static', filename='ustten-kitty.png') }}" style="position: absolute; top: 0px; left: 100px; width: 80px; z-index: 1; opacity: 0.9;" alt="Üstten Kitty">
+
+   <img src="{{ url_for('static', filename='yatan-kitty.png') }}" style="position: absolute; top: -40px; left: 300px; width: 120px; z-index: 1; opacity: 0.9;" alt="Yatan Kitty">
+
+
+   <img src="{{ url_for('static', filename='kitty-ayicik.png') }}" style="position: absolute; bottom: 0px; right: 250px; width: 110px; z-index: 1; opacity: 0.9;" alt="Kitty Ayıcık">
+
+   <img src="{{ url_for('static', filename='kitty-yandan.png') }}" style="position: absolute; bottom: 0px; right: 0px; width: 110px; z-index: 1; opacity: 0.9;" alt="Kitty Yandan">
+
+</header>
+
+    <nav class="menu">
+       <div class="cizgimenu">
+          <div class="cizgibuton" id="menuacbtn">
+             <span class="cizgi"></span>
+             <span class="cizgi"></span> 
+             <span class="cizgi"></span> 
+          </div>
+          <aside class="yanmenu" id="yanMenu">
+             <ul class="menulink">
+                <li><a href="{{ url_for('ana_sayfa') }}">Ana Sayfa</a></li>
+                <li><a href="{{ url_for('ana_sayfa') }}">Yazılarım</a></li>
+                <li><a href="{{ url_for('ana_sayfa') }}">Projelerim</a></li>
+                <li><a href="{{ url_for('ana_sayfa') }}">Görüşleriniz</a></li>
+                <li><a href="{{ url_for('ana_sayfa') }}">Hakkımda</a></li>
+                <li><a href="{{ url_for('kayit') }}" style="color: var(--buton-hover); font-weight: bold;">Aramıza Katıl 🎀</a></li>
+             </ul>
+          </aside>
+       </div>
+    </nav>
+
+    <div class="giris-kapsayici">
+        <div class="giris-kutu">
+            <h2 class="form-baslik">Aramıza Katıl 🎀</h2>
+            <p class="form-alt-yazi">Yorum yapabilmek ve hikayeleri takip etmek için giriş yapmalısın.</p>
+            
+            <form action="/giris" method="POST">
+                <div class="input-alani">
+                    <input type="email" name="email" placeholder="E-posta Adresin..." required>
+                </div>
+                <div class="input-alani">
+                    <input type="password" name="sifre" placeholder="Şifren..." required>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button type="submit" class="giris-btn" style="flex: 1;">Giriş Yap ✨</button>
+                    <a href="{{ url_for('kayit') }}" style="flex: 1; text-align: center; background: transparent; border: 2px solid #8c235c; color: #8c235c; padding: 15px; border-radius: 30px; font-weight: bold; text-decoration: none; display: flex; align-items: center; justify-content: center; transition: 0.3s;">
+                        Kayıt Ol 🌸
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
