@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Sinem'in Atölyesi ✍️</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="kurucu-panel">
+        <div class="yazi-editoru">
+            <h2 class="panel-baslik">Yeni Bir Hikaye Kaleme Al ✍️</h2>
+            
+            <form action="#" method="POST">
+                <div class="panel-input-grup">
+                    <input type="text" name="baslik" placeholder="Hikayenin Başlığı..." required>
+                </div>
+                
+                <div class="panel-input-grup">
+                    <select name="kategori">
+                        <option value="romantik">🌸 Romantik Hikayeler</option>
+                        <option value="gizem">🔮 Gizem & Macera</option>
+                        <option value="kodlama">💻 Yazılım Maceraları</option>
+                    </select>
+                </div>
+
+                <div class="panel-input-grup">
+                    <textarea name="icerik" rows="10" placeholder="Bir zamanlar Sinem adında bir Front-End aşığı varmış..." required></textarea>
+                </div>
+
+                <div class="panel-butonlar">
+                    <button type="button" class="taslak-btn">Taslak Olarak Kaydet</button>
+                    <button type="submit" class="paylas-btn">Hemen Yayınla! ✨</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

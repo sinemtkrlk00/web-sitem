@@ -1,0 +1,2216 @@
+*{ margin:0;
+   padding:0;
+box-sizing: border-box;}
+/* Gece modu için temalar */
+:root {
+  --arka-plan: #ffffff;
+  --yazi-rengi: #000000;
+  --buton-rengi: #e0e0e0;
+}
+
+
+
+body {
+  margin: 0; /* Tarayıcının otomatik koyduğu boşlukları sıfırlar */
+  padding: 0;
+  overflow-x: hidden; /* SİHİR 1: Bütün sayfanın sağa kaymasını KESİNLİKLE engeller */
+ 
+  color: #6d1b47;
+  transition: 0.5s;
+  background-image: url('gunduzb.png'); 
+  background-repeat:repeat-y ; /* Resmin çoğalmasını YASAKLAR, tek parça bırakır */
+    background-size: 100% auto; /* O tek parçayı boşluk kalmayacak şekilde tüm ekrana yayar */
+    background-position: center; /* Resmin en güzel yerini (ortasını) odaklar */
+    background-attachment: scroll; /* Sen sayfayı aşağı kaydırsan da resim arkada sabit durur */
+}
+
+
+.mode-switch {
+  position: absolute;
+  left: 20px;
+  display: flex;
+  width: 80px;
+  height: 40px;
+  background-color: var(--buton-rengi);
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.selection-bg {
+  position: absolute;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+  z-index: 1;
+}
+
+[data-theme="dark"] .selection-bg {
+  transform: translateX(40px);
+}
+
+.icon { z-index: 2; } /* Gece modu ikonları için basit bir stil */
+
+   .baslık{
+    background-color: #f7b6d1;
+    color: rgb(228, 51, 139);
+    text-align: center;
+    padding: 45px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    }
+
+   .menu{
+     background-color: rgb(240, 150, 180);
+     color: rgb(170, 6, 74);
+     text-align: center;
+     display: flex;
+     justify-content: space-between; /* Menü solda, ayarlar butonu sağda sabit kalsın */
+     align-items: center;
+     padding: 0px 40px;
+     height: 60px;
+     position: relative; /* Menü şeridi artık açılan menü için referans noktası */
+     gap: 15px;
+   }
+   .cizgibuton{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    z-index: 10;
+    min-width: 25px;
+    flex-shrink: 0; /* Hamburger her zaman aynı boyutta kalsın */
+   }
+   #sabitAyarlarBtn{
+    flex-shrink: 0; /* Ayarlar butonu da her zaman aynı boyutta ve yerinde kalsın */
+   }
+   .cizgi{
+    width: 15px;
+    height: 2px;
+    background-color: rgb(223, 15, 136);
+    border-radius: 1px;
+ }
+
+   .menu ul{
+    list-style: none;
+   }
+   .cizgimenu{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 15px;
+    flex: 1 1 auto;
+    min-width: 0; /* Menü öğeleri çoğaldığında bu alanın kendi içinde kısılıp
+                     kaydırılabilmesi için şart; yoksa sağdaki ayarlar
+                     butonunun üzerine taşar */
+    overflow: visible !important; /* Menü öğeleri çoğaldığında kaydırılabilmesi için şart */
+   }
+
+  /* Menü artık hamburger'in yanında, kendisine ayrılan alan kadar yer
+     kaplıyor. Ayarlar butonu .menu'de ayrı bir flex öğesi olduğundan,
+     menü ne kadar uzun olursa olsun onun üzerine binemiyor; sığmazsa
+     kendi içinde yatay kaydırılıyor. */
+  /* 🌸 Hamburger Menünün Açılış Paneli (Butonun Arkasına Kesinlikle Geçmez) */
+.yanmenu {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 0; /* Başlangıçta kapalı */
+    opacity: 0;   /* Başlangıçta gizli */
+    
+    /* 🚀 SİHİRLİ DOKUNUŞ: Sola kaydırmak yerine, hafif sağa (15px) kaydırıyoruz */
+    transform: translateX(15px); 
+    
+    /* Taşmaları ve butonun arkasına sızmaları fiziksel olarak keser */
+    overflow: hidden !important; 
+    
+    /* Pürüzsüz geçiş animasyonları */
+    transition: max-width 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.4s ease, 
+                transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 🟢 Menü Aktifleştiğinde */
+.yanmenu.aktif { 
+    transform: translateX(0); /* Kendi orijinal konumuna (butonun hemen sağına) gelir */
+    max-width: 100% !important; /* Genişliği içeriği kadar açılır */
+    opacity: 1 !important;
+}
+
+  .menulink{
+    margin: 0;
+    padding: 0 4px 4px 0;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto !important;
+    gap: 100px;
+    white-space: nowrap;
+  }
+  .yanmenu.aktif {
+
+      opacity: 1 !important;
+  }
+  
+  /* Linkler artık sola yaslı, aralarında eşit boşluklu şekilde yatayda
+     duruyor + menü aktifken .menulink'i de görünür yap (asıl açılan kısım burası) */
+  .yanmenu.aktif .menulink {
+      opacity: 1 !important;
+      flex-direction: row !important;
+      justify-content: center !important;
+      gap: 100px ;
+  }
+  .menulink li {
+      overflow: visible !important; /* 🌟 li kutusunun görseli kesmesini engeller */
+      display: inline-block;
+    }
+  
+  .menulink li a{
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    /* Pürüzsüz büyüme geçişi */
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s ease;
+    white-space: nowrap;
+    padding: 10px 20px !important; /* Görselin sığması için yazı etrafında alan açtık */
+    display: inline-block !important; /* Büyüme efektinin çalışması için şart */
+    position: relative;
+    overflow: visible !important;
+    z-index: 1;
+  }
+
+  /* 🎀 Fare üzerine geldiğinde arkada belirecek Hello Kitty Kafası */
+  .menulink li a::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    
+    /* GÖRSEL YOLU */
+    background-image: url('hello-kitty-hover.png'); 
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    
+    /* İkonun ideal boyutları */
+    width: 75px !important;  
+    height: 80px !important; 
+    
+    /* Başlangıçta gizli ve küçük */
+    opacity: 0;
+    transform: translate(-50%, -53%) scale(0.4) !important;
+    z-index: -1 !important; /* Kesinlikle yazının arkasında kalacak */
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  }
+
+  /* 🌸 GÜNDÜZ MODU HOVER TETİKLENMESİ */
+  .menulink li a:hover{
+    transform: scale(1.15); /* Yazı ve kafa birlikte pürüzsüzce büyür */
+    color: #ffffff !important; /* Yazı rengi beyaz kalır */
+    background-color: transparent !important; /* ❌ O ÇİRKİN PEMBE DİKDÖRTGEN KUTUYU BURADA SİLDİK! */
+    border-radius: 0 !important;
+  }
+
+  /* Hover anında kafayı görünür yap */
+  .menulink li a:hover::before {
+    opacity: 1 !important;
+    transform: translate(-50%, -53%) scale(1) !important; /* Tam ortada orijinal boyutuyla belirir */
+  }
+    
+    .menulink li a:hover{
+    transform: scale(1.15); 
+      background-color:rgb(228, 113, 151);
+      
+    }
+    /* Hover anında Hello Kitty Kafasını görünür ve normal boyutuna getiriyoruz */
+    .menulink li a:hover::before {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1); /* Ortada, normal boyutunda belirecek */
+    }
+    .tamekransayfa{
+    display: none;
+    width: 100%;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 70px 20px 40px 20px;
+    background-color: transparent;
+}
+/* --- BAŞLIKLAR (H1, H2, H3) --- */
+h1, h2, h3 {
+    color: #8c235c; /* SİHİR 2: Başlıklar bir tık daha canlı, tatlı bir ahududu pembesi olsun */
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.9); /* SİHİR 3: Başlıkların arkasına beyaz gölge! Arka desenle karışmasını imkansız hale getirir. */
+}
+
+ .tamekransayfa.aktif{
+    display: block !important;
+}/* --- HAKKIMDA KISMI KUTUSU --- */
+.hakkimda-kapsayici div {
+    /* Hakkımda kısmındaki yazının arkasına çok hafif beyaz, yarı saydam bir cam efekti koyalım ki okumak yağ gibi aksın */
+    background-color: rgba(255, 255, 255, 0.6); 
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(109, 27, 71, 0.1); /* Hafif pembe bir gölge */
+}
+
+/* --- GÖRÜŞLERİNİZ (YORUMLAR) KISMI UYUMU --- */
+#yorumlar-listesi div {
+    background-color: rgba(255, 255, 255, 0.8) !important; /* Yorum kutularını tam beyaz değil, hafif saydam yapalım */
+    border-left: 4px solid #8c235c !important; /* Sol çizgi ahududu pembesi */
+    color: #6d1b47 !important; /* Yorum metinleri gül kurusu */
+}
+
+#yorumlar-listesi div strong {
+    color: #8c235c !important; /* İsimler belirgin pembe */
+}
+    
+    h2{
+      margin: 10px 20px;
+
+    }
+    p{
+      color: rgb(196, 8, 102);
+      margin: 10px 20px;
+      font-size: 18px;
+      font-family: engraversGothıcBT;
+      font-style: italic;   }
+
+
+.mode-btn {
+  width: 60px;
+  height: 30px;
+  border-radius: 15px; /* Tam yuvarlak */
+  border: none;
+  background: var(--bg-color); /* Temaya göre değişir */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2); /* Hafif derinlik */
+  cursor: pointer;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease, background 0.5s;
+}
+.card-container {
+  display: flex;
+  overflow-x: auto; /* Telefonda sağa kaydırma çıkarır */
+  gap: 20px;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.card-container::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  width: 200px; /* Telefonda kartlar çok ezilmesin diye sabit bir genişlik */
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  padding: 20px;
+  border: 2px solid var(--cizgiler);
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box; /* İç boşlukların kartı patlatmasını engeller */
+}
+.card-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.cardici {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  flex-grow: 1; /* Kartın geri kalanını kaplar, böylece buton hep en aşağıda kalır */
+}
+.cardici p {
+  font-family: engraversGothıcBT;
+  font-style: italic; 
+  color: #666666 ;
+  line-height: 1.6;
+  font-size: 15px;
+  height: 50px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+}
+h4 {
+  margin: 5px 0px 0px 5px;
+  color: #8c235c !important;
+}
+/* Yazı alanı uzayıp butonu hep en aşağı iter */
+ .card p { 
+  height: 50px; 
+  color: #6d1b47 !important ; 
+  line-height: 1.6; 
+  margin-bottom: 0; 
+  overflow: hidden; /* Bu boyu aşan yazıları dışarı taşırmaz, keser */
+  font-size: 15px;
+  /* 2. Hayalet Perde (Aşağı doğru silikleşme sihri) */
+  -webkit-mask-image: linear-gradient(to bottom, black 60%,transparent 100%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+} 
+h3 {
+    color: #8c235c !important; /* Kart içi başlıklarla takım olsun, cırtlak durmasın */
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.9) !important; /* Arkaya beyaz gölge (Daha dolgun ve okunaklı durur) */
+}
+
+/* Sağ Alt Köşedeki Buton */
+.card-btn {
+  align-self: flex-end; 
+  margin-top: auto;
+  padding: 8px 16px; 
+  font-size: 20px;
+  background-color: #fa6ab2; 
+  color: white; 
+  text-decoration: none; 
+  border-radius: 20px;
+  transition: background-color 0.3s ease; 
+  font-weight: bold; 
+}
+/* Kartın Üzerine Gelindiğinde (Hover Efekti) */
+.card:hover {
+  transform: translateY(-8px); /* Kartı hafifçe yukarı kaldırır */
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.12); /* Gölgesini belirginleştirir */
+}
+
+/* Butonun Üzerine Gelindiğinde (Hover Efekti) */
+.card-btn:hover {
+  background-color: #ff3399; /* O güzel pembeyi biraz koyulaştırır */
+}
+
+/* --- BİLGİSAYAR GÖRÜNÜMÜ (3'LÜ KÜTÜPHANE VE ORANTILI KÜÇÜLME) --- */
+@media (min-width: 768px) {
+  .card-container {
+    display: grid; /* Flex yerine ızgara sistemine geçer */
+    grid-template-columns: repeat(4, 1fr); /* Sayfayı tam 3 eşit parçaya böler */
+    overflow-x: hidden; /* Sağa kaydırmayı kapatır */
+    gap: 30px;
+    max-width: none; /* Kütüphanenin maksimum genişliği */
+    margin: 0; /* Sayfanın ortasına hizalar */
+    width: 100%;
+    padding: 20px 40px;
+  }
+
+  .card {
+    width: 100%; /* SİHİR 2: Sabit pikselleri unuttuk! Kutu ekranla beraber tıpkı bir resim gibi orantılı küçülür/büyür */
+    height: 100%; /* Tüm kartların boyunu eşitler */
+  }
+}
+
+.site-footer {
+    text-align: center;
+    padding: 30px 0;
+    border-top: 2px solid rgba(223, 33, 114, 0.2);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    color: #313030;
+    background-color: #fab4cd;
+}
+/* VİTRİN SİSTEMİ (Netflix Tarzı Kaydırma) */
+.vitrin-kapsayici {
+    display: flex; /* Kartları yan yana dizer */
+    overflow-x: auto; /* Sağa doğru kaydırmayı açar */
+    gap: 20px; /* Kartlar arası boşluk */
+    padding-bottom: 20px; /* Alt çubuk için biraz boşluk */
+    scroll-snap-type: x mandatory; /* Telefonda kaydırırken kartların tam oturmasını sağlar */
+}
+
+/* Vitrindeki Kartların Boyutları */
+.vitrin-kart {
+    min-width: 280px; /* Kartların ezilmesini engeller, hep bu boyutta kalırlar */
+    max-width: 300px;
+    flex: 0 0 auto; /* Kartların şeklini korur */
+    scroll-snap-align: start; /* Kaydırmada kartı hizalar */
+}
+
+/* KAYDIRMA ÇUBUĞUNU GÜZELLEŞTİRME (Sihirli Dokunuş) */
+.vitrin-kapsayici::-webkit-scrollbar {
+    height: 8px; /* Çubuğun kalınlığı */
+}
+
+.vitrin-kapsayici::-webkit-scrollbar-track {
+    background: var(--arka-plan); 
+    border-radius: 10px;
+}
+
+.vitrin-kapsayici::-webkit-scrollbar-thumb {
+    background: var(--cizgiler); /* Çubuğun rengi */
+    border-radius: 10px;
+}
+
+.vitrin-kapsayici::-webkit-scrollbar-thumb:hover {
+    background: var(--buton-kurdele); /* Üzerine gelince koyu pembe olsun */
+}
+.mail-butonu{
+ color: var(--buton-kurdele); /* Senin imza Hello Kitty pemben */
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-decoration: none; /* O standart, sıkıcı alt çizgiyi siler */
+    transition: all 0.3s ease; /* Renk geçişini yumuşatır */
+}
+
+/* ÜZERİNE GELİNDİĞİNDE (Hover Efekti) */
+.mail-butonu:hover {
+    color: var(--buton-hover); /* Daha koyu ve dikkat çekici bir pembeye dönüşür */
+    text-decoration: underline; /* Altını çizer... */
+    text-decoration-style: wavy; /* ...ama düz değil, tatlı dalgalı bir çizgiyle! */
+    text-decoration-color: var(--cizgiler); /* Çizginin rengi de Sakura pembesi olur */
+}
+.mode-btn:hover {
+  transform: scale(1.1); /* Üzerine gelince hafif büyüsün */
+}
+
+/* --- GÖRÜŞ BIRAKMA ALANI GENEL MODERN TASARIM --- */
+.yorum-birak-alani {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: rgba(255, 255, 255, 0.6); /* Gündüz modu cam efekti */
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(140, 35, 92, 0.15); /* Soft ahududu gölgesi */
+    text-align: center;
+}
+
+/* Giriş Uyarısı Kısmı */
+.giris-uyarisi p {
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+.giris-yap-btn {
+    background-color: #8c235c;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-bottom: 20px;
+}
+.giris-yap-btn:hover {
+    background-color: #6d1b47;
+    transform: translateY(-2px);
+}
+
+/* Modern Form İnputları (Kutu Çizgilerini Kaldırıyoruz) */
+.modern-form .input-grup {
+    margin-bottom: 20px;
+}
+.modern-form input,
+.modern-form textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid transparent;
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #6d1b47;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); /* İçeri doğru hafif derinlik */
+}
+
+/* Form kutusuna tıklanınca (Focus) oluşan o şık parlama efekti */
+.modern-form input:focus,
+.modern-form textarea:focus {
+    border: 2px solid #8c235c;
+    background-color: #ffffff;
+    box-shadow: 0 0 10px rgba(140, 35, 92, 0.2);
+}
+
+/* Gönder Butonu */
+.gonder-btn {
+    background-color: #6d1b47;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+.gonder-btn:hover {
+    background-color: #8c235c;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(140, 35, 92, 0.3);
+}
+
+/* --- GECE MODU (DARK THEME) UYUMU --- */
+[data-theme="dark"] .yorum-birak-alani {
+    background-color: rgba(26, 11, 46, 0.85) !important;
+    border: 1px solid #5a189a;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+[data-theme="dark"] .modern-form input,
+[data-theme="dark"] .modern-form textarea {
+    background-color: rgba(18, 5, 40, 0.8) !important;
+    color: #cbbce6 !important;
+    border: 1px solid #3a0d59;
+}
+[data-theme="dark"] .modern-form input:focus,
+[data-theme="dark"] .modern-form textarea:focus {
+    border-color: #CF0AA5 !important;
+    box-shadow: 0 0 15px rgba(207, 10, 165, 0.3);
+}
+[data-theme="dark"] .giris-yap-btn,
+[data-theme="dark"] .gonder-btn {
+    background-color: #9E4784 !important;
+}
+[data-theme="dark"] .giris-yap-btn:hover,
+[data-theme="dark"] .gonder-btn:hover {
+    background-color: #CF0AA5 !important;
+}
+
+
+/* KOYU MOD ARKA PLANI */
+[data-theme="dark"] body {
+    background-image: url('geceb.png'); 
+    background-repeat: repeat-y; 
+    background-size:100% auto; 
+    background-position: center; 
+    background-attachment: scroll;
+    
+}
+/* Gece modunda pembe alanlar da koyu olsun! */
+[data-theme="dark"] .baslık{
+ background-color: #120324; /* Görselin derinliğiyle aynı, simsiyah-mor (Bordo yerine) */
+  color: #ffb3d9; /* Yazılar açık uçuk pembe */
+  border-bottom: 1px solid #3a0d59; /* Altına çok hafif, zarif bir çizgi */
+  transition: 0.5s;
+}
+[data-theme="dark"] .menu,
+[data-theme="dark"] .cizgimenu{
+  background-color: #120324; /* Başlıkla birleşik, bütün dursun */
+  transition: 0.5s;
+  
+}
+[data-theme="dark"] .menulink li a {
+ color: #e599c9; /* Menü yazıları soft pembe */
+background-color: transparent !important; /* Arkalarında renk kalmasın */
+transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s ease;
+}
+[data-theme="dark"] .menulink li a::before {
+  /* 🌟 GECE MODU İÇİN BULDUĞUN RESMİN ADINI BURAYA YAZ */
+  background-image: url('hello-kitty-dark.png') !important; 
+  
+  /* Gece modunda ikonun boyutunu farklı yapmak istersen buradan oynayabilirsin */
+  width: 95px !important;  
+  height: 80px !important;
+   transform: translate(-50%, -50%) scale(0.4) !important;
+}
+[data-theme="dark"] .menulink li a:hover {
+   background-color: transparent !important; /* ❌ Gece modunda da arkada mor kutu çıkmasını engelledik */
+   color: #ffb3d9 !important;
+   transform: scale(1.15) !important; /* Yazı ve kafa birlikte pürüzsüzce büyür */
+}
+[data-theme="dark"] .menulink li a:hover::before {
+    opacity: 1 !important;
+  filter: none !important; /* Hafif karartıp tonunu değiştirir */
+transform: translate(-54%, -50%) scale(1) !important; /* Ortada, normal boyutunda belirecek */
+  
+  /* 💡 ÖNEMLİ: Gündüz kodunda kalan karartma filtresi varsa iptal ediyoruz, 
+     böylece bulduğun yeni koyu mod kafası kendi orijinal renkleriyle net görünür */
+  filter: none !important; 
+   width: 110px !important;  
+  height: 100px !important;
+}
+[data-theme="dark"] .tamekransayfa {
+  background-color: transparent; /* Koyu gri bir arka plan */
+  color: #cf0aa5; /* Yazılar da beyaz olsun */
+  transition: 0.5s;
+}
+/* --- GECE MODU ALT BAŞLIK (H3) UYUMU --- */
+[data-theme="dark"] h3 {
+    color: #e599c9 !important; /* Fosforlu pembe yerine göz yormayan, sakin ve soft pembe */
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8) !important; /* Arka planda kaybolmasın diye hafif karanlık gölge */
+}
+
+/* 🌟 KARANLIK MOD - KESİN ÇÖZÜM (MASTER RESET) 🌟 */
+
+/* 1. YORUMLAR BÖLÜMÜ (O patlayan beyaz kutuları zarif bir gece moruna çevirir) */
+[data-theme="dark"] #yorumlar-listesi div {
+    background-color: rgba(26, 11, 46, 0.85) !important; /* Yarı saydam asil mor */
+    color: #fce4ec !important; /* Yazılar açık uçuk pembe, çok rahat okunur */
+    border-left: 4px solid #9E4784 !important; /* Sol kenardaki çizgi neon mor */
+}
+[data-theme="dark"] #yorumlar-listesi div strong {
+    color: #ffb3d9 !important; /* İsimler biraz daha belirgin pembe */
+}
+
+/* 2. TÜM KARTLAR (Projeler ve Yazılar'daki o göz yoran fosforlu pembeyi siler) */
+[data-theme="dark"] .card {
+    background-color: rgba(26, 11, 46, 0.85) !important; /* Arka planla kaynaşan cam efekti */
+    border: 1px solid #9E4784 !important; /* Kenarlara ince, şık bir neon çerçeve */
+}
+[data-theme="dark"] .card h4 {
+    color: #ffb3d9 !important; /* Başlıklar net okunur */
+}
+[data-theme="dark"] .card p {
+    color: #fce4ec !important; /* İçerik metni açık renk */
+}
+[data-theme="dark"] .card-btn {
+    background-color: #9E4784!important; /* Butonlar neon mor */
+    color: #fce4ec!important; /* Buton yazısı bembeyaz */
+}
+[data-theme="dark"] .card-btn:hover {
+    background-color: #ffb3d9 !important; 
+    color: #120324 !important; 
+}
+
+/* 3. HAKKIMDA SAYFASI (Koyu kırmızı kutuyu ve okunamayan cırtlak yazıları düzeltir) */
+[data-theme="dark"] .hakkimda-kapsayici div {
+    background-color: rgba(26, 11, 46, 0.85) !important; /* İçerik kutusu yarı saydam mor */
+    border-color: #9E4784 !important; 
+}
+[data-theme="dark"] .hakkimda-kapsayici p,
+[data-theme="dark"] .hakkimda-kapsayici h3 {
+    color: #fce4ec !important; /* Yazı rengi aydınlık olsun ki arka planda kaybolmasın */
+}
+[data-theme="dark"] .etiketler span {
+    background-color: #9E4784 !important; /* Yetenek etiketleri şık neon mor olsun */
+    color: #ffffff !important;
+}
+
+/* 4. GENEL YAZI GARANTİSİ (Ekranda okunamayan hiçbir pembe yazı kalmasın) */
+[data-theme="dark"] h2, 
+[data-theme="dark"] p {
+    color: #fce4ec !important;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8) !important; /* Yazıların arkasına çok hafif gölge (okunmayı %100 artırır) */
+}
+/* 5. FOOTER (ALT BİLGİ) KISMI UYUMU */
+[data-theme="dark"] .site-footer {
+    background-color: #120324 !important; /* En üstteki menüyle aynı derin, asil gece moru */
+    color: #ffb3d9 !important; /* Yazı rengi aydınlık, uçuk pembe */
+    border-top: 2px solid #9E4784 !important; /* Üstüne çok şık ince bir neon mor çizgi */
+    transition: background-color 0.5s ease, color 0.5s ease; /* Geceye geçerken yumuşak bir geçiş yapsın */
+}
+/* --- GECE MODU ARAMA ÇUBUĞU (SOĞUK ALT TONLU) --- */
+[data-theme="dark"] #aramaKutusu, 
+[data-theme="dark"] #aramaProjeler {
+    background-color: rgba(18, 5, 40, 0.85) !important; /* Kırmızımsı değil, mavi ağırlıklı soğuk gece moru */
+    color: #cbbce6 !important; /* Yazılar sıcak pembe yerine buzlu, soğuk bir lila */
+    border: 2px solid #5a189a !important; /* Çerçeve sıcak mürdüm yerine soğuk ve derin bir menekşe moru */
+    box-shadow: 0 4px 15px rgba(28, 5, 50, 0.4) !important; /* Arkasına soğuk tonlu hafif bir gölge */
+}
+
+/* Arama çubuğunun içindeki "Hikaye veya proje ara..." yazısının (placeholder) rengi */
+[data-theme="dark"] #aramaKutusu::placeholder, 
+[data-theme="dark"] #aramaProjeler::placeholder {
+    color: #8c7fa6 !important; /* Soğuk alt tonlu silik lila */
+}
+[data-theme="dark"] {
+  --arka-plan: #1A0B2E;    /* Görselin derinliğiyle uyumlu */
+  --metin-rengi: #FFB3D9;  /* Okunabilirliği yüksek açık pembe */
+  --kart-arkaplan: #4B0141; /* Görseldeki koyu mor tonu */
+  --vurgu-rengi: #CF0AA5;
+}
+/*#yazilarim{ /* Senin pembe alanının class'ı veya id'si neyse onu yaz 
+  background-color: #ff66b2; /* Kendi pembe tonun 
+  width: 100%;
+  height: auto; /* SİHİR 1: İçine kart eklendikçe sonsuza kadar uzar! 
+  min-height: 100vh; /* Ekranı en az kaplasın 
+  padding: 50px 0; /* Kartların en altında nefes alacak bir boşluk bırakır 
+  overflow: hidden; /* Taşmaları engeller 
+  box-sizing: border-box; 
+} */
+
+/* --- TELEFON GÖRÜNÜMÜ (NETFLIX VİTRİNİ) --- */
+/* --- ÖZEL UYARI MESAJI (GÜNDÜZ MODU) --- */
+#ozel-hata-mesaji {
+    background-color: #ffb3d9; /* Tatlı bir pembe arka plan */
+    color: #6d1b47; /* Gül kurusu yazı rengi */
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    border: 2px dashed #8c235c; /* Kesik çizgili şık bir çerçeve */
+    animation: titreme 0.3s ease-in-out; /* Hata verince hafifçe titresin */
+}
+
+/* Hata mesajı çıktığında tatlı bir titreme animasyonu (Sihirli dokunuş!) */
+@keyframes titreme {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* --- ÖZEL UYARI MESAJI (GECE MODU) --- */
+[data-theme="dark"] #ozel-hata-mesaji {
+    background-color: #3a0d59 !important; /* Geceye uygun koyu mor */
+    color: #ffb3d9 !important;
+    border-color: #CF0AA5 !important;
+}
+/* --- GİRİŞ VE PANEL GENEL TASARIMI --- */
+.giris-kapsayici, .kurucu-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 20px;
+}
+
+.giris-kutu, .yazi-editoru {
+    background: rgba(255, 255, 255, 0.7); /* Cam efekti */
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 40px;
+    width: 100%;
+    max-width: 500px;
+    border: 2px solid #8c235c;
+    box-shadow: 0 10px 30px rgba(140, 35, 92, 0.2);
+    text-align: center;
+}
+
+.yazi-editoru {
+    max-width: 800px; /* Yazı alanı daha geniş olsun */
+}
+
+/* Giriş Alanları */
+.input-alani, .panel-input-grup {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.input-alani i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8c235c;
+}
+
+.input-alani input, .panel-input-grup input, .panel-input-grup textarea, .panel-input-grup select {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border-radius: 15px;
+    border: 1px solid #ffb3d9;
+    background: white;
+    color: #6d1b47;
+    outline: none;
+    transition: 0.3s;
+}
+
+.panel-input-grup input, .panel-input-grup textarea, .panel-input-grup select {
+    padding-left: 15px; /* Panelde ikona gerek yok, tam genişlik */
+}
+
+/* Butonlar */
+.giris-btn, .paylas-btn {
+    background: #6d1b47;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+}
+
+.paylas-btn { background: #9E4784; }
+.taslak-btn {
+    background: transparent;
+    border: 2px solid #9E4784;
+    color: #9E4784;
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+/* --- GECE MODU UYUMU --- */
+[data-theme="dark"] .giris-kutu, [data-theme="dark"] .yazi-editoru {
+    background: rgba(26, 11, 46, 0.85) !important;
+    border-color: #5a189a !important;
+}
+
+[data-theme="dark"] .input-alani input, [data-theme="dark"] .panel-input-grup input, 
+[data-theme="dark"] .panel-input-grup textarea, [data-theme="dark"] .panel-input-grup select {
+    background: rgba(18, 5, 40, 0.8) !important;
+    color: #cbbce6 !important;
+    border-color: #3a0d59 !important;
+}
+
+[data-theme="dark"] .giris-btn, [data-theme="dark"] .paylas-btn {
+    background: #9E4784 !important;
+}
+/* --- GİRİŞ VE YAZAR PANELİ TASARIMI --- */
+.giris-kapsayici, .kurucu-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.giris-kutu, .yazi-editoru {
+    background: rgba(255, 255, 255, 0.7); /* Cam efekti */
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+    border: 2px solid #8c235c;
+    box-shadow: 0 10px 30px rgba(140, 35, 92, 0.2);
+    text-align: center;
+}
+
+.yazi-editoru {
+    max-width: 800px; /* Panel kısmı daha geniş */
+}
+
+.input-alani, .panel-input-grup {
+    margin-bottom: 20px;
+}
+
+.input-alani input, .panel-input-grup input, .panel-input-grup textarea, .panel-input-grup select {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid #ffb3d9;
+    background: white;
+    color: #6d1b47;
+    outline: none;
+    transition: 0.3s;
+    font-family: inherit;
+}
+
+.giris-btn, .paylas-btn {
+    background: #6d1b47;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+    font-size: 16px;
+}
+
+.taslak-btn {
+    background: transparent;
+    border: 2px solid #6d1b47;
+    color: #6d1b47;
+    padding: 13px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+/* --- GECE MODU UYUMU --- */
+[data-theme="dark"] .giris-kutu, [data-theme="dark"] .yazi-editoru {
+    background: rgba(26, 11, 46, 0.85) !important;
+    border-color: #5a189a !important;
+}
+
+[data-theme="dark"] .input-alani input, [data-theme="dark"] .panel-input-grup input, 
+[data-theme="dark"] .panel-input-grup textarea, [data-theme="dark"] .panel-input-grup select {
+    background: rgba(18, 5, 40, 0.8) !important;
+    color: #cbbce6 !important;
+    border-color: #3a0d59 !important;
+}
+
+[data-theme="dark"] .giris-btn, [data-theme="dark"] .paylas-btn { background: #9E4784 !important; }
+[data-theme="dark"] .taslak-btn { border-color: #9E4784 !important; color: #9E4784 !important; }
+/* ==========================================
+   🌸 MODERN GİRİŞ EKRANI & ANİMASYONLARI
+   ========================================== */
+
+/* Sayfa açılınca giriş kutusunun yukarı doğru süzülerek gelmesi */
+.giris-kutu {
+    animation: süzülerekGel 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    opacity: 0;
+}
+
+@keyframes süzülerekGel {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* İnputların üzerine gelince veya tıklayınca pürüzsüz büyüme ve parlama efekti */
+.input-alani input {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+}
+
+.input-alani input:focus {
+    transform: scale(1.02);
+    border: 2px solid #ff66b2 !important;
+    box-shadow: 0 0 12px rgba(255, 102, 178, 0.4) !important;
+}
+
+/* 🎀 Bizim Özel Tasarım Uyarı Kutumuz */
+.ozel-uyari-mesaji {
+    display: none; /* Varsayılan olarak gizli */
+    background: #ffe6f2;
+    color: #8c235c;
+    border: 2px dashed #ffb3d9;
+    padding: 12px 20px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(140, 35, 92, 0.05);
+    animation: acilisEfekti 0.3s ease forwards;
+}
+
+.uyari-ikon {
+    display: inline-block;
+    animation: donerekZıpla 0.6s ease infinite alternate;
+}
+
+@keyframes acilisEfekti {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes donerekZıpla {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(-3px) rotate(10deg); }
+}
+
+/* 🔴 Hata durumunda giriş kutusunun tatlıca titreme/sallanma animasyonu */
+.kutu-titre {
+    animation: tatliTitre 0.4s ease-in-out !important;
+}
+
+@keyframes tatliTitre {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+/* --- GECE MODU UYUMU --- */
+[data-theme="dark"] .ozel-uyari-mesaji {
+    background: rgba(58, 13, 89, 0.6) !important;
+    color: #ffb3d9 !important;
+    border-color: #9E4784 !important;
+}
+/* ==========================================
+   ⚙️ MENÜDEN AŞAĞI DOĞRU AÇILAN AYARLAR PANELİ (TAM SAĞA KİLİTLİ)
+   ========================================== */
+/* ==========================================
+   ⚙️ MENÜ ŞERİDİNE TAM YAPIŞIK AYARLAR PANELİ
+   ========================================== */
+.sag-ayarlar-yan-panel {
+    position: absolute;
+    /* Üst menü şeridinin tam bittiği alt çizgiye sıfır kilitliyoruz */
+    top: 100%; 
+    
+    /* Sağ kenara milimetrik sıfırlama, boşluk yok */
+    right: 0 !important; 
+    
+    width: 380px;
+    max-width: 90vw;
+    
+    /* İlk başta boyu kapalı ve gizli */
+    height: 0;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden; 
+    
+    /* Gündüz modu orijinal pembe rengin */
+    background: rgb(235, 143, 173) !important; 
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    
+    /* Sadece sol alt köşe yuvarlak, üst kısım şeride yapıştığı için düz */
+    border-radius: 0 0 0 20px; 
+    
+    /* Sol ve alt çerçeve korundu, üst şeride yapışması için üst çizgi yok */
+    border: 3px solid rgb(245, 135, 172);
+    border-top: none; 
+    border-right: none; 
+    
+    box-shadow: -5px 10px 25px rgba(170, 6, 74, 0.18);
+    z-index: 99999; 
+    
+    /* İç boşluk: Yazıların kutu kenarlarına yapışmaması için */
+    padding: 0 20px; 
+    box-sizing: border-box;
+    
+    /* Aşağı doğru pürüzsüz açılma animasyonun */
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.3s ease, 
+                padding 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.4s;
+}
+
+
+/* ==========================================
+   ⚙️ MENÜ ŞERİDİNE TAM YAPIŞIK AYARLAR PANELİ
+   ========================================== */
+.sag-ayarlar-yan-panel {
+    position: absolute;
+    /* Üst menü şeridinin tam bittiği alt çizgiye sıfır kilitliyoruz */
+    top: 100%; 
+    
+    /* Sağ kenara milimetrik sıfırlama, boşluk yok */
+    right: 0 !important; 
+    
+    width: 380px;
+    max-width: 90vw;
+    
+    /* İlk başta boyu kapalı ve gizli */
+    height: 0;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden; 
+    
+    /* Gündüz modu orijinal pembe rengin */
+    background: rgb(235, 143, 173) !important; 
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    
+    /* Sadece sol alt köşe yuvarlak, üst kısım şeride yapıştığı için düz */
+    border-radius: 0 0 0 20px; 
+    
+    /* Sol ve alt çerçeve korundu, üst şeride yapışması için üst çizgi yok */
+    border: 3px solid rgb(245, 135, 172);
+    border-top: none; 
+    border-right: none; 
+    
+    box-shadow: -5px 10px 25px rgba(170, 6, 74, 0.18);
+    z-index: 99999; 
+    
+    /* İç boşluk: Yazıların kutu kenarlarına yapışmaması için */
+    padding: 0 20px; 
+    box-sizing: border-box;
+    
+    /* Aşağı doğru pürüzsüz açılma animasyonun */
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.3s ease, 
+                padding 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.4s;
+}
+
+/* Panel açıldığında tetiklenecek olan yükseklik */
+.sag-ayarlar-yan-panel.panel-aktif {
+    height: max-content !important; 
+    max-height: 85vh;
+    opacity: 1;
+    visibility: visible;
+    padding: 30px 20px; 
+    overflow-y: auto; 
+}
+
+/* --- GECE MODU (DARK THEME) UYUMU --- */
+/* --- BUL VE DEĞİŞTİR (602 - 607. Satırlar Arası) --- */
+[data-theme="dark"] .sag-ayarlar-yan-panel::-webkit-scrollbar-thumb:hover {
+    background-color: #CF0AA5 !important;
+}
+/* Admin menüsü de .yanmenu ile aynı mantığı kullanıyor... */
+/* ❌ BURADAKİ FAZLALIK '}' PARANTEZİNİ SİLDİK! Artık Ayarlar Paneli kaymayacak. */
+/* ==========================================
+   🎀 HELLO KITTY ÖZEL AYARLAR LOGO STİLLERİ
+   ========================================== */
+
+/* Çark görselinin genel geçiş yumuşaklığı */
+.ayarlar-cark-img {
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: contain;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Üzerine gelince kendi ekseninde harika bir şekilde dönsün */
+#sabitAyarlarBtn:hover .ayarlar-cark-img {
+    transform: scale(1.15) rotate(45deg);
+}
+
+/* Panel açıkken (aktifken) butonun içindeki görselin hafifçe vurgulu kalması için */
+.sag-ayarlar-yan-panel.panel-aktif + #sabitAyarlarBtn .ayarlar-cark-img {
+    transform: rotate(90deg);
+}
+
+/* --- GECE MODU (DARK THEME) AYARLARI --- */
+/* Gece modunda pembe ikon çok cırtlak durmasın dersen, 
+   CSS filtreleriyle rengini otomatik olarak geceye uydurabiliriz: */
+[data-theme="dark"] .ayarlar-cark-img,
+[data-theme="dark"] .sag-ayarlar-yan-panel img {
+    filter: brightness(0.9) hue-rotate(20deg); /* Gece moduna uygun asil bir ton verir */
+}
+
+
+/* Akordeon Şeffaf Cam Kartları */
+.ayarlar-akordeon-item {
+    background: rgba(255, 255, 255, 0.35) !important; /* Soft şeffaflık */
+    border: 1.5px solid rgba(170, 6, 74, 0.2) !important;
+    border-radius: 18px !important;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(170, 6, 74, 0.03);
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.ayarlar-akordeon-item:hover {
+    border-color: rgb(170, 6, 74) !important;
+    background: rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 6px 16px rgba(170, 6, 74, 0.08);
+}
+
+/* Akordeonun Üst Başlığı (Tarayıcı buton hatları tamamen temizlendi) */
+.akordeon-baslik {
+    width: 100%;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: 0.3px;
+    color: rgb(170, 6, 74) !important;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: inherit;
+    transition: 0.3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Sağdaki Şık İnce Ok Simgesi */
+.ok-izi {
+    font-size: 12px;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: inline-block;
+}
+
+/* Tıklanınca okun pürüzsüzce aşağı dönmesi */
+.akordeon-baslik.aktif .ok-izi {
+    transform: rotate(90deg);
+    color: rgb(140, 5, 60);
+}
+
+/* Akordeon Açılan İç Kapak */
+.akordeon-icerik {
+    display: none;
+    padding: 5px 20px 20px 20px;
+    border-top: 1px dashed rgba(170, 6, 74, 0.15) !important;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.akordeon-icerik p {
+    font-size: 13.5px !important;
+    color: rgb(140, 35, 80) !important;
+    line-height: 1.5;
+    text-align: left !important;
+    margin: 6px 0 !important;
+}
+
+/* --- GECE MODU (DARK THEME) ENTEGRASYONU --- */
+[data-theme="dark"] .sag-ayarlar-yan-panel {
+    background: rgba(18, 3, 36, 0.98) !important; 
+    border-color: #9E4784 !important;
+    border-top: none !important;
+    border-right: none !important;
+}
+[data-theme="dark"] .ayarlar-akordeon-item {
+    background: rgba(26, 11, 46, 0.4) !important;
+    border-color: rgba(229, 153, 201, 0.2) !important;
+}
+[data-theme="dark"] .ayarlar-akordeon-item:hover {
+    border-color: #9E4784 !important;
+}
+[data-theme="dark"] .akordeon-baslik,
+[data-theme="dark"] .ok-izi {
+    color: #e599c9 !important;
+}
+[data-theme="dark"] .akordeon-icerik {
+    border-top: dashed 1px rgba(229, 153, 201, 0.15) !important;
+    background: rgba(18, 3, 36, 0.25);
+}
+[data-theme="dark"] .akordeon-icerik p {
+    color: #fce4ec !important;
+}
+/* ==========================================
+   🌸 AYARLAR PANELİ ÖZEL KAYDIRMA ÇUBUĞU (SCROLLBAR)
+   ========================================== */
+
+/* 1. Kaydırma çubuğunun genel genişliği (İncecik ve kibar yapıyoruz) */
+.sag-ayarlar-yan-panel::-webkit-scrollbar {
+    width: 6px; /* Kaba durmaması için sadece 6 piksel genişlik */
+}
+
+/* 2. Kaydırma çubuğunun arkasındaki yol (Pist alanı) */
+.sag-ayarlar-yan-panel::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1); /* Panelin pembeliğini bozmasın diye çok hafif şeffaf */
+    border-radius: 10px;
+}
+
+/* 3. Tutup aşağı yukarı kaydırdığımız o hareketli küçük bar (Kızak) */
+.sag-ayarlar-yan-panel::-webkit-scrollbar-thumb {
+    background-color: rgb(170, 6, 74) !important; /* Bizim imza koyu pembe rengimiz */
+    border-radius: 10px; /* Kenarlarını tam yuvarlak yapıyoruz */
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Üzerine çok hafif bir ışıltı çizgisi */
+}
+
+/* 4. Fareyle o çubuğun üzerine gelindiğinde (Hover durumu) */
+.sag-ayarlar-yan-panel::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(140, 5, 60) !important; /* Üzerine gelince tatlıca koyulaşsın */
+}
+
+/* --- GECE MODU (DARK THEME) SCROLLBAR UYUMU --- */
+[data-theme="dark"] .sag-ayarlar-yan-panel::-webkit-scrollbar-thumb {
+    background-color: #9E4784 !important; /* Gece modundaki o asil neon mor tonu */
+}
+[data-theme="dark"] .sag-ayarlar-yan-panel::-webkit-scrollbar-thumb:hover {
+    background-color: #CF0AA5 !important;
+}
+/* Admin menüsü de .yanmenu ile aynı mantığı kullanıyor, ayrıca bir kutu
+   arka planına ihtiyacı yok; karanlık mod rengi zaten [data-theme="dark"]
+   .menulink li a kuralıyla genel olarak sağlanıyor. *//* ==========================================
+   🎀 ÇİFT BUTON SİSTEMİ (GİRİŞ YAP / KAYIT OL)
+   ========================================== */
+.kayit-btn {
+    background: transparent;
+    border: 2px solid #6d1b47; /* Gül kurusu çerçeve */
+    color: #6d1b47;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+/* Kayıt ol butonunun üzerine mouse ile gelince parlaması */
+.kayit-btn:hover {
+    background: #fa6ab2; /* Hello Kitty imza pembesi */
+    color: white;
+    border-color: #fa6ab2;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(250, 106, 178, 0.3);
+}
+
+/* 🌙 GECE MODU (DARK THEME) UYUMU */
+[data-theme="dark"] .kayit-btn {
+    border-color: #9E4784 !important;
+    color: #ffb3d9 !important;
+}
+
+[data-theme="dark"] .kayit-btn:hover {
+    background: #9E4784 !important;
+    color: white !important;
+    box-shadow: 0 5px 15px rgba(158, 71, 132, 0.4);
+}
+/* ==========================================
+   💭 ŞİFREMİ UNUTTUM LİNK STİLLERİ
+   ========================================== */
+.sifre-unuttum-kutusu .sifre-link {
+    font-size: 14px;
+    color: #6d1b47 !important; /* Gül kurusu */
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.sifre-unuttum-kutusu .sifre-link:hover {
+    color: #fa6ab2 !important; /* Üzerine gelince imza pembesi */
+    text-shadow: 0 0 4px rgba(250, 106, 178, 0.2);
+}
+
+/* 🌙 GECE MODU UYUMU */
+[data-theme="dark"] .sifre-unuttum-kutusu .sifre-link {
+    color: #fce4ec !important;
+}
+[data-theme="dark"] .sifre-unuttum-kutusu .sifre-link:hover {
+    color: #ffb3d9 !important;
+}
+/* Sağ taraftaki yeni kapsayıcı alan */
+.nav-sag-alan {
+    position: relative;
+    display: flex;
+    align-items: center;
+    z-index: 120;
+    flex-shrink: 0; /* Şerit sıkışınca butonun boyutunun bozulmasını engeller */
+}
+
+/* Profil simgesinin etrafındaki tıklanabilir alan */
+#profil-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+/* Profil resminin boyutu ve dairesel çerçevesi */
+#profil-btn img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 2px solid white;
+    object-fit: cover;
+     transition: transform 0.3s ease;
+}
+#profil-btn:hover img {
+    transform: scale(1.08); /* Üzerine gelince tatlı bir büyüme efekti */
+}
+/* Tıklayınca aşağıya açılacak olan kutunun tasarımı */
+.profil-kapsayici {
+    position: relative;
+}
+
+#dropdown-menu {
+    display: none; 
+    position: absolute; 
+    top: 45px; 
+    right: 0; 
+    background-color: var(--arka-plan, #fff); 
+    border: 1px solid #ddd; 
+    border-radius: 12px; 
+    padding: 15px; 
+    min-width: 150px; 
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.15); 
+    text-align: center;
+    z-index: 1000;
+}
+
+/* Menü içindeki selamlama yazısı */
+#dropdown-menu p {
+    margin: 0 0 10px 0; 
+    font-weight: bold; 
+    font-size: 0.9rem; 
+    color: var(--text-color); 
+    border-bottom: 1px solid #eee; 
+    padding-bottom: 5px;
+}
+
+/* Menü içindeki yeni ayarlar başlığı ve çark hizalaması */
+.dropdown-ayarlar {
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 5px; 
+    margin-bottom: 10px;
+}
+
+.dropdown-ayarlar span {
+    font-size: 0.8rem; 
+    color: var(--text-color);
+}
+
+/* Menü en altındaki çıkış butonu */
+.cikis-link {
+    display: block; 
+    color: #ff4d4d; 
+    text-decoration: none; 
+    font-size: 0.85rem; 
+    font-weight: bold; 
+    border-top: 1px solid #eee; 
+    padding-top: 8px;
+}
+/* ==========================================
+   🌸 TAM EKRAN PROFİL PANELİ MODAL TASARIMI
+   ========================================== */
+
+/* Profil Resmi Tetikleyici Butonu */
+.profil-tetikleyici {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+.profil-tetikleyici img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 2px solid white;
+    object-fit: cover;
+}
+
+/* Tüm Ekranı Kaplayan Arka Plan (Gündüz Modu Pembe Ağırlıklı Cam Efekti) */
+.tam-ekran-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(247, 182, 209, 0.98); /* Orijinal tatlı pembe tonun */
+    z-index: 99999 !important;
+    display: none; /* JS ile block yapılacak */
+    overflow-y: auto;
+    padding: 60px 40px;
+    box-sizing: border-box;
+    animation: panelFadeIn 0.4s ease forwards;
+}
+
+@keyframes panelFadeIn {
+    from { opacity: 0; transform: scale(1.02); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Sağ Üst Kapatma Butonu (X) */
+.panel-kapat-btn {
+    position: absolute;
+    top: 20px;
+    right: 40px;
+    font-size: 50px;
+    background: transparent;
+    border: none;
+    color: rgb(170, 6, 74);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+.panel-kapat-btn:hover {
+    transform: rotate(90deg) scale(1.1);
+}
+
+/* Ana İçerik Düzenleyici */
+.panel-icerik-kapsayici {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* 👑 1. ÜST KISIM: BÜYÜKLER YAN YANA */
+.panel-ust-vitrin {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+.vitrin-kutu {
+    background: rgba(255, 255, 255, 0.5); /* Şeffaf cam kartı */
+    border: 3px solid rgb(245, 135, 172);
+    border-radius: 24px;
+    padding: 25px;
+    min-height: 200px;
+    box-shadow: 0 8px 25px rgba(170, 6, 74, 0.08);
+}
+.vitrin-kutu h3 {
+    margin-top: 0;
+    font-size: 1.4rem;
+    color: rgb(170, 6, 74) !important;
+    border-bottom: 2px dashed rgba(170, 6, 74, 0.2);
+    padding-bottom: 10px;
+}
+.vitrin-liste {
+    margin-top: 15px;
+    color: rgb(140, 35, 80);
+    font-style: italic;
+}
+
+/* 🏛️ 2. ALT KISIM: SOLDA AKORDEONLAR, SAĞDA KONTROLLER */
+.panel-alt-izgara {
+    display: grid;
+    grid-template-columns: 7fr 4fr; /* Sol taraf daha geniş */
+    gap: 40px;
+    align-items: start;
+}
+
+/* SOL TARAF: ALT ALTA DİZİLİ AKORDEONLAR */
+.panel-sol-akordeon {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.profil-akordeon-item {
+    background: rgba(255, 255, 255, 0.35);
+    border: 2px solid rgba(170, 6, 74, 0.15);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+.profil-akordeon-baslik {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 18px 20px;
+    text-align: left;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: rgb(170, 6, 74);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.profil-akordeon-baslik.aktif .ok-izi {
+    transform: rotate(90deg);
+}
+.profil-akordeon-icerik {
+    display: none; /* JS ile açılacak */
+    padding: 20px;
+    border-top: 1px dashed rgba(170, 6, 74, 0.15);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Profil Düzenleme İç İpuçları */
+.profil-input-grup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 15px;
+}
+.profil-input-grup label {
+    font-weight: bold;
+    font-size: 0.9rem;
+    color: rgb(140, 35, 80);
+}
+.profil-input-grup input {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgb(245, 135, 172);
+    background: white;
+    color: #6d1b47;
+    outline: none;
+}
+.avatar-galeri-alan {
+    margin: 20px 0;
+}
+.avatar-galeri-alan p {
+    font-weight: bold;
+    margin-bottom: 10px !important;
+}
+.avatar-secenekler {
+    display: flex;
+    gap: 15px;
+}
+.sistem-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s;
+    object-fit: cover;
+}
+.sistem-avatar:hover { transform: scale(1.08); }
+.sistem-avatar.aktif-avatar {
+    border-color: rgb(170, 6, 74) !important;
+}
+.panel-kaydet-btn {
+    background: rgb(170, 6, 74);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.panel-kaydet-btn:hover { background: rgb(140, 5, 60); }
+
+/* Hesap Ayarları Butonları */
+.hesap-aksiyon-butonlari {
+    display: flex;
+    gap: 15px;
+}
+.hesap-degistir-btn, .hesap-sil-btn {
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    transition: 0.3s;
+}
+.hesap-degistir-btn { background: #e0e0e0; color: #333; }
+.hesap-sil-btn { background: #ff4d4d; color: white; }
+.hesap-sil-btn:hover { background: #cc0000; }
+
+/* SAĞ TARAF: AYARLAR VE KONTROLLER */
+.panel-sag-kontrol {
+    background: rgba(255, 255, 255, 0.4);
+    border: 2px solid rgb(245, 135, 172);
+    border-radius: 24px;
+    padding: 30px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+}
+.panel-cark-alani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.panel-cark-alani span {
+    font-weight: bold;
+    color: rgb(140, 35, 80);
+}
+.panel-cikis-link {
+    display: block;
+    width: 100%;
+    background: rgb(170, 6, 74);
+    color: white !important;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 15px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+.panel-cikis-link:hover { background: rgb(140, 5, 60); }
+
+/* 🌙 GECE MODU (DARK THEME) ENTEGRASYONU */
+[data-theme="dark"] .tam-ekran-overlay {
+    background: rgba(18, 3, 36, 0.99) !important;
+}
+[data-theme="dark"] .panel-kapat-btn {
+    color: #e599c9;
+}
+[data-theme="dark"] .vitrin-kutu,
+[data-theme="dark"] .panel-sag-kontrol {
+    background: rgba(26, 11, 46, 0.7) !important;
+    border-color: #9E4784 !important;
+}
+[data-theme="dark"] .vitrin-kutu h3,
+[data-theme="dark"] .panel-cark-alani span,
+[data-theme="dark"] .profil-akordeon-baslik {
+    color: #e599c9 !important;
+}
+[data-theme="dark"] .vitrin-liste,
+[data-theme="dark"] .profil-input-grup label {
+    color: #fce4ec !important;
+}
+[data-theme="dark"] .profil-akordeon-item {
+    background: rgba(26, 11, 46, 0.4);
+    border-color: rgba(158, 71, 132, 0.3);
+}
+[data-theme="dark"] .profil-input-grup input {
+    background: rgba(18, 5, 40, 0.8);
+    color: #cbbce6;
+    border-color: #3a0d59;
+}
+[data-theme="dark"] .panel-kaydet-btn,
+[data-theme="dark"] .panel-cikis-link {
+    background: #9E4784 !important;
+}
+[data-theme="dark"] .panel-kaydet-btn:hover,
+[data-theme="dark"] .panel-cikis-link:hover {
+    background: #CF0AA5 !important;
+}
+/* ==========================================
+   🎨 HESABIM İÇİ TEMA DEĞİŞTİRME BUTONLARI
+   ========================================== */
+
+.tema-degistirme-alani {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.tema-baslik {
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: rgb(140, 35, 80);
+    margin-bottom: 12px !important;
+}
+
+/* 4 Butonun Yan Yana/Izgara Düzeni */
+.tema-buton-grubu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* İkili sıra halinde */
+    gap: 10px;
+}
+
+.tema-btn {
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Butonların Kendi Renk Paletleri */
+.pembe-gunduz-btn {
+    background: #f7b6d1;
+    color: rgb(170, 6, 74);
+}
+.pembe-gece-btn {
+    background: #120324;
+    color: #ffb3d9;
+}
+.mavi-gunduz-btn {
+    background: #bcdbf5;
+    color: #1e3d59;
+}
+.mavi-gece-btn {
+    background: #0b1a30;
+    color: #bcd4f5;
+}
+
+/* Hover ve Aktif Seçim Durumu */
+.tema-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.tema-btn.aktif-tema {
+    border-color: rgb(170, 6, 74) !important;
+    box-shadow: 0 0 10px rgba(170, 6, 74, 0.3) !important;
+}
+
+/* Gece modundayken aktif temanın çerçeve rengi parlasın */
+[data-theme="dark"] .tema-btn.aktif-tema,
+[data-theme="blue-dark"] .tema-btn.aktif-tema {
+    border-color: #9E4784 !important;
+    box-shadow: 0 0 10px rgba(158, 71, 132, 0.5) !important;
+}
+
+.hesap-ayrac {
+    border: none;
+    border-top: 1.5px dashed rgba(170, 6, 74, 0.15);
+    margin: 20px 0;
+}/* ==========================================
+   🎨 HESABIM İÇİ TEMA DEĞİŞTİRME BUTONLARI
+   ========================================== */
+
+.tema-degistirme-alani {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.tema-baslik {
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: rgb(140, 35, 80);
+    margin-bottom: 12px !important;
+}
+
+/* 4 Butonun Yan Yana/Izgara Düzeni */
+.tema-buton-grubu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* İkili sıra halinde */
+    gap: 10px;
+}
+
+.tema-btn {
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Butonların Kendi Renk Paletleri */
+.pembe-gunduz-btn {
+    background: #f7b6d1;
+    color: rgb(170, 6, 74);
+}
+.pembe-gece-btn {
+    background: #120324;
+    color: #ffb3d9;
+}
+.mavi-gunduz-btn {
+    background: #bcdbf5;
+    color: #1e3d59;
+}
+.mavi-gece-btn {
+    background: #0b1a30;
+    color: #bcd4f5;
+}
+
+/* Hover ve Aktif Seçim Durumu */
+.tema-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.tema-btn.aktif-tema {
+    border-color: rgb(170, 6, 74) !important;
+    box-shadow: 0 0 10px rgba(170, 6, 74, 0.3) !important;
+}
+
+/* Gece modundayken aktif temanın çerçeve rengi parlasın */
+[data-theme="dark"] .tema-btn.aktif-tema,
+[data-theme="blue-dark"] .tema-btn.aktif-tema {
+    border-color: #9E4784 !important;
+    box-shadow: 0 0 10px rgba(158, 71, 132, 0.5) !important;
+}
+
+.hesap-ayrac {
+    border: none;
+    border-top: 1.5px dashed rgba(170, 6, 74, 0.15);
+    margin: 20px 0;
+}
+/* ==========================================
+   🎨 MAVİ GÜNDÜZ TEMASI (BLUE THEME)
+   ========================================== */
+
+/* 1. Temel Değişkenler ve Arka Plan */
+[data-theme="blue"] body {
+    background-image: url('mavi_gunduz.png'); /* Gündüz mavisi görsele kilitlendik */
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: center;
+    background-attachment: scroll;
+    color: #1e3d59; /* Derin lacivert yazı rengi (okunabilirlik için) */
+    transition: 0.5s;
+}
+
+/* 2. Başlık ve Menü Şeridi */
+[data-theme="blue"] .baslık {
+    background-color: #bcdbf5; /* Soft gökyüzü mavisi */
+    color: #1e3d59;
+    transition: 0.5s;
+}
+
+[data-theme="blue"] .menu {
+    background-color: #9acced; /* Biraz daha koyu mavi */
+    transition: 0.5s;
+}
+
+/* 3. Menü Linkleri ve Hover Efekti */
+[data-theme="blue"] .menulink li a {
+    color: #ffffff; /* Beyaz yazılar mavi üzerinde şık durur */
+    background-color: transparent !important;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+[data-theme="blue"] .menulink li a:hover {
+    color: #1e3d59 !important; /* Hoverda lacivert yazı */
+    transform: scale(1.1);
+}
+
+/* Mavi temaya özel Hello Kitty Kafası (Mavi kıyafetli versiyonun varsa görsel adını değiştir) */
+[data-theme="blue"] .menulink li a::before {
+    background-image: url('hello-kitty-blue.png') !important; /* Mavi detaylı kitty görseli varsayımı */
+}
+
+/* 4. Kartlar (Projeler ve Yazılar) */
+[data-theme="blue"] .card {
+    background-color: rgba(255, 255, 255, 0.9) !important; /* Şeffaf beyaz cam efekti */
+    border: 2px solid #9acced !important; /* Mavi çerçeve */
+    box-shadow: 0 5px 15px rgba(30, 61, 89, 0.1);
+}
+
+[data-theme="blue"] .card h4 {
+    color: #1e3d59 !important; /* Kart başlıkları lacivert */
+}
+
+[data-theme="blue"] .card p {
+    color: #4b657a !important; /* Kart içeriği orta ton mavi-gri */
+}
+
+[data-theme="blue"] .card-btn {
+    background-color: #1e3d59 !important; /* Butonlar lacivert */
+    color: #ffffff !important;
+}
+
+[data-theme="blue"] .card-btn:hover {
+    background-color: #3e7cb1 !important; /* Hoverda canlanan mavi */
+}
+
+/* 5. Ortak Elemanlar ve Ayarlar Paneli */
+[data-theme="blue"] h1, 
+[data-theme="blue"] h2, 
+[data-theme="blue"] h3 {
+    color: #1e3d59; /* Başlıklar lacivert */
+}
+
+[data-theme="blue"] .sag-ayarlar-yan-panel {
+    background: #bcdbf5 !important; /* Ayarlar paneli soft mavi */
+    border-color: #9acced !important;
+}
+
+[data-theme="blue"] .akordeon-baslik {
+    color: #1e3d59 !important;
+}
+
+/* ==========================================
+   🌟 MAVİ GECE TEMASI (BLUE-DARK THEME)
+   ========================================== */
+
+/* 1. Temel Değişkenler ve Arka Plan */
+[data-theme="blue-dark"] body {
+    background-image: url('mavi_gece.png'); /* Gece mavisi görsele kilitlendik */
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: center;
+    background-attachment: scroll;
+    color: #bcd4f5; /* Açık buz mavisi yazı rengi */
+    transition: 0.5s;
+}
+
+/* 2. Başlık ve Menü Şeridi */
+[data-theme="blue-dark"] .baslık,
+[data-theme="blue-dark"] .menu {
+    background-color: #0b1a30; /* Çok derin lacivert/siyah */
+    color: #bcd4f5;
+    border-bottom: 1px solid #1e3d59;
+    transition: 0.5s;
+}
+
+/* 3. Menü Linkleri ve Hover */
+[data-theme="blue-dark"] .menulink li a {
+    color: #bcd4f5; /* Buz mavisi yazılar */
+}
+
+[data-theme="blue-dark"] .menulink li a:hover {
+    color: #ffffff !important; /* Hoverda parlayan beyaz */
+    transform: scale(1.1);
+}
+
+/* Gece moduna uygun Hello Kitty (Belki koyu renkli veya neon detaylı) */
+[data-theme="blue-dark"] .menulink li a::before {
+    background-image: url('hello-kitty-blue-dark.png') !important; /* Gece moduna uygun görsel */
+}
+
+/* 4. Kartlar (Projeler ve Yazılar) */
+[data-theme="blue-dark"] .card {
+    background-color: rgba(11, 26, 48, 0.85) !important; /* Derin şeffaf cam kartı */
+    border: 1px solid #3e7cb1 !important; /* Canlı mavi çerçeve */
+}
+
+[data-theme="blue-dark"] .card h4 {
+    color: #ffffff !important; /* Başlıklar beyaz */
+}
+
+[data-theme="blue-dark"] .card p {
+    color: #bcd4f5 !important; /* İçerik buz mavisi */
+}
+
+[data-theme="blue-dark"] .card-btn {
+    background-color: #3e7cb1 !important; /* Butonlar canlı mavi */
+    color: #ffffff !important;
+}
+
+[data-theme="blue-dark"] .card-btn:hover {
+    background-color: #bcd4f5 !important;
+    color: #0b1a30 !important;
+}
+
+/* 5. Ortak Elemanlar, Footer ve Ayarlar Paneli */
+[data-theme="blue-dark"] h1, 
+[data-theme="blue-dark"] h2, 
+[data-theme="blue-dark"] h3 {
+    color: #ffffff; /* Başlıklar beyaz */
+}
+
+[data-theme="blue-dark"] .site-footer {
+    background-color: #0b1a30 !important;
+    color: #bcd4f5 !important;
+    border-top: 2px solid #1e3d59 !important;
+}
+
+[data-theme="blue-dark"] .sag-ayarlar-yan-panel {
+    background: rgba(11, 26, 48, 0.98) !important; /* Derin şeffaf panel */
+    border-color: #1e3d59 !important;
+}
+
+[data-theme="blue-dark"] .ayarlar-akordeon-item {
+    background: rgba(30, 61, 89, 0.3) !important; /* Hafif şeffaf akordeon */
+    border-color: rgba(62, 124, 177, 0.2) !important;
+}
+
+[data-theme="blue-dark"] .akordeon-baslik,
+[data-theme="blue-dark"] .akordeon-icerik p {
+    color: #bcd4f5 !important;
+}
+/* ==========================================
+   🎨 MAVİ GÜNDÜZ TEMASI (BLUE THEME)
+   ========================================== */
+
+[data-theme="blue"] body {
+    background-image: url('mavi_gunduz.png') !important;
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: center;
+    background-attachment: scroll;
+    color: #1e3d59 !important;
+    transition: 0.5s;
+}
+
+/* Sayfa geçişlerinde pembe parlamayı önlemek için arka planı mavi gündüz rengi yapıyoruz */
+[data-theme="blue"] .tamekransayfa {
+    background-color: #e8f4fd !important; 
+    color: #1e3d59 !important;
+}
+
+[data-theme="blue"] .baslık {
+    background-color: #bcdbf5 !important;
+    color: #1e3d59 !important;
+}
+
+[data-theme="blue"] .menu {
+    background-color: #9acced !important;
+}
+
+/* Menü Linkleri ve Yazılar */
+[data-theme="blue"] .menulink li a {
+    color: #1e3d59 !important;
+    background-color: transparent !important;
+}
+
+[data-theme="blue"] .menulink li a:hover {
+    color: #ffffff !important;
+    transform: scale(1.1);
+}
+
+/* Kartlar, Görüşler ve Hakkımda Yazıları */
+[data-theme="blue"] .card,
+[data-theme="blue"] #yorumlar-listesi div,
+[data-theme="blue"] .hakkimda-kapsayici div,
+[data-theme="blue"] .yorum-birak-alani {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid #9acced !important;
+    box-shadow: 0 5px 15px rgba(30, 61, 89, 0.1) !important;
+}
+
+[data-theme="blue"] h1, 
+[data-theme="blue"] h2, 
+[data-theme="blue"] h3, 
+[data-theme="blue"] h4,
+[data-theme="blue"] p,
+[data-theme="blue"] strong,
+[data-theme="blue"] .sisli-metin-kutusu p {
+    color: #1e3d59 !important;
+    text-shadow: none !important;
+}
+
+[data-theme="blue"] .card-btn {
+    background-color: #1e3d59 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="blue"] .card-btn:hover {
+    background-color: #3e7cb1 !important;
+}
+
+/* Footer ve Ayarlar Paneli */
+[data-theme="blue"] .site-footer {
+    background-color: #bcdbf5 !important;
+    color: #1e3d59 !important;
+    border-top: 2px solid #9acced !important;
+}
+
+[data-theme="blue"] .sag-ayarlar-yan-panel {
+    background: #bcdbf5 !important;
+    border-color: #9acced !important;
+}
+
+[data-theme="blue"] .akordeon-baslik {
+    color: #1e3d59 !important;
+}
+
+
+/* ==========================================
+   🌟 MAVİ GECE TEMASI (BLUE-DARK THEME)
+   ========================================== */
+
+[data-theme="blue-dark"] body {
+    background-image: url('mavi_gece.png') !important;
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: center;
+    background-attachment: scroll;
+    color: #bcd4f5 !important;
+    transition: 0.5s;
+}
+
+/* Geçiş parlamasını önlemek için arka plan derin mavi gece rengi */
+[data-theme="blue-dark"] .tamekransayfa {
+    background-color: #050f1e !important;
+    color: #bcd4f5 !important;
+}
+
+[data-theme="blue-dark"] .baslık,
+[data-theme="blue-dark"] .menu {
+    background-color: #0b1a30 !important;
+    color: #bcd4f5 !important;
+    border-bottom: 1px solid #1e3d59 !important;
+}
+
+[data-theme="blue-dark"] .menulink li a {
+    color: #bcd4f5 !important;
+}
+
+[data-theme="blue-dark"] .menulink li a:hover {
+    color: #ffffff !important;
+    transform: scale(1.1);
+}
+
+/* Kartlar ve Görüşler */
+[data-theme="blue-dark"] .card,
+[data-theme="blue-dark"] #yorumlar-listesi div,
+[data-theme="blue-dark"] .hakkimda-kapsayici div,
+[data-theme="blue-dark"] .yorum-birak-alani {
+    background-color: rgba(11, 26, 48, 0.85) !important;
+    border: 1px solid #3e7cb1 !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="blue-dark"] h1, 
+[data-theme="blue-dark"] h2, 
+[data-theme="blue-dark"] h3, 
+[data-theme="blue-dark"] h4,
+[data-theme="blue-dark"] p,
+[data-theme="blue-dark"] strong,
+[data-theme="blue-dark"] .sisli-metin-kutusu p {
+    color: #bcd4f5 !important;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8) !important;
+}
+
+[data-theme="blue-dark"] .card-btn {
+    background-color: #3e7cb1 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="blue-dark"] .card-btn:hover {
+    background-color: #bcd4f5 !important;
+    color: #0b1a30 !important;
+}
+
+/* Footer ve Ayarlar Paneli */
+[data-theme="blue-dark"] .site-footer {
+    background-color: #0b1a30 !important;
+    color: #bcd4f5 !important;
+    border-top: 2px solid #1e3d59 !important;
+}
+
+[data-theme="blue-dark"] .sag-ayarlar-yan-panel {
+    background: rgba(11, 26, 48, 0.98) !important;
+    border-color: #1e3d59 !important;
+}
+
+[data-theme="blue-dark"] .ayarlar-akordeon-item {
+    background: rgba(30, 61, 89, 0.3) !important;
+    border-color: rgba(62, 124, 177, 0.2) !important;
+}
+
+[data-theme="blue-dark"] .akordeon-baslik {
+    color: #bcd4f5 !important;
+}

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="baslık" style="position: relative; display: flex; justify-content: center; align-items: center; height: 100px; padding: 0 20px; z-index: 100;">
+   
+   <!-- 💡 1. BUTON: SOL ÜST KÖŞEDEKİ MOD DEĞİŞTİRİCİ (AMPUL) -->
+   <button id="mode-toggle" class="mode-switch" style="border: none; background: transparent; cursor: pointer; padding: 0; position: absolute; left: 20px; z-index: 10;">
+      <!-- JavaScript buradaki görselleri yakalayıp temaya göre mavi yapacak! -->
+      <img src="{{ url_for('static', filename='modgunduz.png') }}" class="icon ampul-acik" alt="Aydınlık Mod" style="width: 50px; height: auto;">
+      <img src="{{ url_for('static', filename='modgece.png') }}" class="icon ampul-kapali" style="display: none; width: 50px; height: auto;" alt="Karanlık Mod">
+   </button>
+   <strong style="position: relative; z-index: 10; color: var(--text-color); font-size: 1.5rem; text-align: center;">SİNEM TEKERLEK</strong>
+
+   <img src="{{ url_for('static', filename='ustten-kitty.png') }}" style="position: absolute; top: 0px; left: 100px; width: 80px; z-index: 1; opacity: 0.9;" alt="Üstten Kitty">
+
+   <img src="{{ url_for('static', filename='yatan-kitty.png') }}" style="position: absolute; top: -40px; left: 300px; width: 120px; z-index: 1; opacity: 0.9;" alt="Yatan Kitty">
+
+
+   <img src="{{ url_for('static', filename='kitty-ayicik.png') }}" style="position: absolute; bottom: 0px; right: 250px; width: 110px; z-index: 1; opacity: 0.9;" alt="Kitty Ayıcık">
+
+   <img src="{{ url_for('static', filename='kitty-yandan.png') }}" style="position: absolute; bottom: 0px; right: 0px; width: 110px; z-index: 1; opacity: 0.9;" alt="Kitty Yandan">
+
+</header>
+<!-- 🌸 ANA SAYFA DİNAMİK NAVİGASYON ALANI -->
+<!-- 🌸 TERTEMİZ DİNAMİK NAVİGASYON ALANI -->
+<nav class="menu">
+   <!-- Sol Taraf: Hamburger Yan Menü -->
+   <div class="cizgimenu">
+      <div class="cizgibuton" id="menuacbtn">
+         <span class="cizgi"></span>
+         <span class="cizgi"></span> 
+         <span class="cizgi"></span> 
+      </div>
+      <aside class="yanmenu" id="yanMenu">
+         <ul class="menulink">
+            <li><a href="{{ url_for('ana_sayfa') }}">Ana Sayfa</a></li>
+            <li><a href="{{ url_for('ana_sayfa') }}">Yazılarım</a></li>
+            <li><a href="{{ url_for('ana_sayfa') }}">Projelerim</a></li>
+            <li><a href="{{ url_for('ana_sayfa') }}">Görüşleriniz</a></li>
+            <li><a href="{{ url_for('ana_sayfa') }}">Hakkımda</a></li>
+            
+         </ul>
+      </aside>
+   </div>
+
+   <!-- Sağ Taraf: Giriş Durumuna Göre Değişen Ayarlar / Profil -->
+   <!-- 🌸 SAĞ TARAF: PROFİL VE TAM EKRAN PANEL tetikleyicisi -->
+<div class="nav-sag-alan">
+   {% if session.get('isim') %}
+      <!-- Profil Resmi Butonu (Tıklanınca Tam Ekran Paneli Açar) -->
+      <button id="profil-btn" class="profil-tetikleyici">
+         <img src="{{ url_for('static', filename='ustten-kitty.png') }}" alt="Profilim">
+      </button>
+      
+      <!-- 🎀 TAM EKRAN PROFİL VE YÖNETİM PANELİ -->
+      <div id="tam-ekran-profil" class="tam-ekran-overlay">
+         
+         <!-- Kapatma Butonu (X) -->
+         <button class="panel-kapat-btn" id="panelKapatBtn">&times;</button>
+         
+         <div class="panel-icerik-kapsayici">
+            
+            <!-- 👑 1. ÜST KISIM: BÜYÜKLER YAN YANA (Favoriler & Başladıklarım) -->
+            <div class="panel-ust-vitrin">
+               <!-- Favorilerim Kutusu -->
+               <div class="vitrin-kutu favoriler-kutu">
+                  <h3>💖 Favorilerim</h3>
+                  <div class="vitrin-liste">
+                     <p>Henüz favori bir içerik eklemediniz. ✨</p>
+                     <!-- Gelecekte buraya dinamik linkler listelenecek -->
+                  </div>
+               </div>
+               
+               <!-- Başladıklarım Kutusu -->
+               <div class="vitrin-kutu basladiklarim-kutu">
+                  <h3>📖 Başladıklarım</h3>
+                  <div class="vitrin-liste">
+                     <p>Okumaya başladığınız bir yazı bulunmuyor. 🌸</p>
+                     <!-- Gelecekte buraya dinamik linkler listelenecek -->
+                  </div>
+               </div>
+            </div>
+            
+            <!-- 🏛️ 2. ALT KISIM: SOLDA LİNKELER, SAĞDA AYARLAR VE GÖRSEL -->
+            <div class="panel-alt-izgara">
+               
+               <!-- SOL TARAF: Alt alta dizili akordeon menüler -->
+               <div class="panel-sol-akordeon">
+                  
+                  <!-- Akordeon 1: Profilimi Düzenle -->
+                  <div class="profil-akordeon-item">
+                     <button class="profil-akordeon-baslik">Profilimi Düzenle 📝 <span class="ok-izi">&#10095;</span></button>
+                     <div class="profil-akordeon-icerik">
+                        <div class="profil-input-grup">
+                           <label>Kullanıcı Adı</label>
+                           <input type="text" value="{{ session.get('isim') }}" placeholder="Yeni kullanıcı adınız">
+                        </div>
+                        <div class="profil-input-grup">
+                           <label>E-posta Adresi</label>
+                           <input type="email" placeholder="Yeni e-posta adresiniz">
+                        </div>
+                        <div class="profil-input-grup">
+                           <label>Yeni Şifre</label>
+                           <input type="password" placeholder="••••••••">
+                        </div>
+                        <!-- Sistem Avatarları Galerisi -->
+                        <div class="avatar-galeri-alan">
+                           <p>Bir Profil Avatarı Seçin 🐈</p>
+                           <div class="avatar-secenekler">
+                              <img src="{{ url_for('static', filename='ustten-kitty.png') }}" class="sistem-avatar aktif-avatar" alt="Avatar 1">
+                              <!-- Buraya eklemek istediğin diğer hazır kedi/kitty görsel isimlerini yazabilirsin -->
+                           </div>
+                        </div>
+                        <button class="panel-kaydet-btn">Değişiklikleri Kaydet ✨</button>
+                     </div>
+                  </div>
+                  
+                  <!-- Akordeon 2: Hesabım -->
+<div class="profil-akordeon-item">
+   <button class="profil-akordeon-baslik">Hesabım 👤 <span class="ok-izi">&#10095;</span></button>
+   <div class="profil-akordeon-icerik">
+      
+      <!-- 🎨 Yeni Eklenen Tema Değiştirme Butonları -->
+      <div class="tema-degistirme-alani">
+         <p class="tema-baslik">Arayüz Temasını Değiştir 🎨</p>
+         <div class="tema-buton-grubu">
+            <button class="tema-btn pembe-gunduz-btn" data-tema="light">Pembe Gündüz 🌸</button>
+            <button class="tema-btn pembe-gece-btn" data-tema="dark">Pembe Gece 🌌</button>
+            <button class="tema-btn mavi-gunduz-btn" data-tema="blue">Mavi Gündüz ☀️</button>
+            <button class="tema-btn mavi-gece-btn" data-tema="blue-dark">Mavi Gece 🌟</button>
+         </div>
+      </div>
+
+      <hr class="hesap-ayrac">
+
+      <div class="hesap-aksiyon-butonlari">
+         <button class="hesap-degistir-btn">🔄 Başka Hesaba Geçiş Yap</button>
+         <button class="hesap-sil-btn">❌ Hesabı Kalıcı Olarak Kapat</button>
+      </div>
+   </div>
+</div>
+                  
+                  <!-- Akordeon 3: SSS -->
+                  <div class="profil-akordeon-item">
+                     <button class="profil-akordeon-baslik">Sıkça Sorulan Sorular (SSS) 💬 <span class="ok-izi">&#10095;</span></button>
+                     <div class="profil-akordeon-icerik">
+                        <div class="sss-soru-cevap">
+                           <strong>Soru: Sitedeki yazıları nasıl favorilere eklerim?</strong>
+                           <p>Cevap: Hikaye ve yazı kartlarının sağ altında bulunan kalp butonuna basarak favorilerinize ekleyebilirsiniz.</p>
+                        </div>
+                     </div>
+                  </div>
+                  
+                  <!-- Akordeon 4: Yardım -->
+                  <div class="profil-akordeon-item">
+                     <button class="profil-akordeon-baslik">Yardım Al ❓ <span class="ok-izi">&#10095;</span></button>
+                     <div class="profil-akordeon-icerik">
+                        <p>Sitemize giriş yapmak, şifre yenilemek ya da arayüz değiştirmek için en alttaki ayarlar çarkını veya yardım dokümanlarını kullanabilirsiniz. Sorununuz çözülmediyse bize mail yoluyla ulaşabilirsiniz.</p>
+                     </div>
+                  </div>
+                  
+               </div>
+               
+               <!-- SAĞ TARAF: Ayarlar ve Çıkış Alanı -->
+               <div class="panel-sag-kontrol">
+                  <div class="panel-selamlama-alani">
+                     <h2>Selam, {{ session.get('isim') }}! 🌸</h2>
+                     <p>Profil ayarlarını buradan yönetebilirsin.</p>
+                  </div>
+                  
+                  <!-- O Çok Sevdiğin Dişli Çark -->
+                  <div class="panel-cark-alani">
+                     <span>Arayüz Ayarları</span>
+                     <button id="sabitAyarlarBtn" onclick="ayarlarPaneliniAcKapat()" class="ayarlar-switch">
+                        <img src="{{ url_for('static', filename='ayarlar-ikon.jpg') }}" alt="Ayarlar" class="ayarlar-cark-img">
+                     </button>
+                  </div>
+                  
+                  <a href="{{ url_for('cikis') }}" class="panel-cikis-link">Oturumu Kapat 🚪</a>
+               </div>
+               
+            </div>
+            
+         </div>
+      </div>
+   {% else %}
+      <!-- Giriş yapılmadıysa orijinal çark butonu -->
+      <button id="sabitAyarlarBtn" onclick="ayarlarPaneliniAcKapat()" class="ayarlar-switch">
+         <img src="{{ url_for('static', filename='ayarlar-ikon.jpg') }}" alt="Ayarlar" class="ayarlar-cark-img">
+      </button>
+   {% endif %}
+</div>
+</nav>
+
+<div id="sagAyarlarPaneli" class="sag-ayarlar-yan-panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px dashed var(--cizgiler); padding-bottom: 15px;">
+        <h2 style="color: rgb(161, 7, 69); margin: 0; font-size: 1.6rem;">Site Ayarları ⚙️</h2>
+        <button onclick="ayarlarPaneliniAcKapat()" style="background: none; border: none; font-size: 24px; color: #8c235c; cursor: pointer;">&times;</button>
+    </div>
+
+    <div class="ayarlar-akordeon-item">
+        <button class="akordeon-baslik" onclick="ayarlarAkordeonTetikle(this)">
+            <span>🎀 Okuma Modu (Yazı Boyutu)</span> <span class="ok-izi">❯</span>
+        </button>
+        <div class="akordeon-icerik">
+            <p style="font-size: 14px; margin: 10px 0;">Yazıların boyutunu kendine göre ayarlayabilirsin:</p>
+            <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
+                <button class="giris-yap-btn" onclick="siteYaziBoyutuAyarla('kucuk')" style="padding: 8px 15px; font-size: 13px;">Küçük</button>
+                <button class="giris-yap-btn" onclick="siteYaziBoyutuAyarla('normal')" style="padding: 8px 15px; font-weight: bold; font-size: 14px; background-color: #8c235c;">Normal</button>
+                <button class="giris-yap-btn" onclick="siteYaziBoyutuAyarla('buyuk')" style="padding: 8px 15px; font-size: 16px;">Büyük</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ayarlar-akordeon-item">
+        <button class="akordeon-baslik" onclick="ayarlarAkordeonTetikle(this)">
+            <span>🔒 Hesabım Kontrolü</span> <span class="ok-izi">❯</span>
+        </button>
+        <div class="akordeon-icerik" style="text-align: center;">
+            <p style="font-size: 14px; margin-bottom: 15px;">Yorum bırakmak ve profilini yönetmek için giriş yap veya topluluğumuza katıl!</p>
+            <a href="{{ url_for('giris') }}" class="giris-yap-btn" style="text-decoration: none; display: inline-block; width: 100%; padding: 10px; font-size: 14px;">Giriş Yap / Kayıt Ol 🌸</a>
+        </div>
+    </div>
+
+    <div class="ayarlar-akordeon-item">
+        <button class="akordeon-baslik" onclick="ayarlarAkordeonTetikle(this)">
+            <span>💕 Sıkça Sorulan Sorular / Destek</span> <span class="ok-izi">❯</span>
+        </button>
+        <div class="akordeon-icerik">
+            <div class="mini-sss" style="font-size: 13px; display: flex; flex-direction: column; gap: 10px;">
+                <div>
+                    <strong style="color: #8c235c;">Nasıl yorum yapabilirim?</strong>
+                    <p style="margin: 3px 0; font-style: italic;">Kayıt olup giriş yaptıktan sonra hikayelerin altına yazabilirsin. 🌸</p>
+                </div>
+                <div style="border-top: 1px dashed var(--cizgiler); padding-top: 5px;">
+                    <strong style="color: #8c235c;">Sana nasıl ulaşırım?</strong>
+                    <p style="margin: 3px 0; font-style: italic;">Mail adresimden bana 7/24 mesaj atabilirsin! 💕</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="anaSayfa" class="tamekransayfa" style="display: block;">
+   <h2>ANA SAYFA</h2>
+   <p>Hoş geldiniz!</p>
+   <p>Benimle beraber hayatı öğrenmeye ve eğlenceli hale getirmeye hazır mısınız?</p>
+</div>
+
+<div id="yazilarim" class="tamekransayfa" style="display: none; padding: 20px;">
+
+    <div class="arama-alani" style="max-width: 600px; margin: 0 auto 30px auto;">
+        </div>
+
+    <div class="vitrin-kapsayici" style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: flex-start;">
+        {% for yazi in yazilar %}
+        
+        <div class="card vitrin-kart" style="max-width: 350px;">
+            <h4 class="kart-baslik">{{ yazi.baslik }}</h4>
+            
+            <div class="sisli-metin-kutusu">
+                <p>{{ yazi.icerik | striptags | truncate(100) }}</p>
+            </div>
+            
+            <div id="gizli-yazi-{{ loop.index }}" style="display: none;">{{ yazi.icerik | safe }}</div>
+            
+            <button class="card-btn" onclick="hikayeOku('{{ yazi.baslik }}', 'gizli-yazi-{{ loop.index }}')">Devamını oku...</button>
+        </div>
+
+        {% else %}
+        <p style="color: #8c235c; font-style: italic; padding: 20px;">Henüz hiç yazı eklenmemiş. 🌸</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div id="projelerim" class="tamekransayfa" style="display: none; padding: 20px;">
+
+    <h2 style="margin-bottom: 5px;">PROJELERİM</h2>
+    <p style="font-style: italic; margin-bottom: 30px;">Beraber kodlama yapmayı öğrenmek ister misiniz?</p>
+
+    <div class="arama-alani" style="max-width: 600px; margin: 0 auto 40px auto;">
+        <input type="text" id="aramaProjeler" placeholder="Proje ara... 🔍" onkeyup="projeAra()" style="width: 100%; padding: 10px;">
+    </div>
+
+    <div class="card-container" style="display: flex; flex-wrap: wrap; gap: 30px; justify-content: flex-start;">
+        {% for proje in projeler %}
+        
+        <div class="card proje-kart" style="flex: 1 1 300px; max-width: 450px;">
+            <h4 class="kart-baslik" style="color: var(--buton-hover);">{{ proje.baslik }}</h4>
+            
+            <div class="sisli-metin-kutusu">
+                <p>{{  proje.icerik | striptags | truncate(150) }}</p>
+            </div>
+            
+            <div id="gizli-proje-{{ loop.index }}" style="display: none;">{{  proje.icerik | safe }}</div>
+            
+            <button class="card-btn" onclick="hikayeOku('{{  proje.baslik }}', 'gizli-proje-{{ loop.index }}')">Devamını oku...</button>
+        </div>
+
+        {% else %}
+        <p style="color: #8c235c; font-style: italic;">Henüz hiç proje eklenmemiş. 💻</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div id="hikayeOkuma" class="tamekransayfa" style="display: none; padding: 20px;">
+
+    <button onclick="sayfaac(event, 'yazilarim')" class="card-btn" style="margin-bottom: 30px; border: none; cursor: pointer;">
+        ← 
+    </button>
+
+    <h2 id="okuma-baslik" style="color: var(--buton-hover); margin-bottom: 20px;">Başlık</h2>
+    
+    <div id="okuma-metin" style="margin-bottom: 40px; line-height: 1.8; color: var(--metin-rengi); font-size: 1.1rem;">
+        Hikaye metni buraya gelecek...
+    </div>
+
+</div>
+
+<div id="gorusleriniz" class="tamekransayfa" style="display: none;">
+   <h2>GÖRÜŞLERİNİZ</h2>
+   <p>Görüşleriniz benim için çok önemli.❤️</p>
+   <p>Bana <a href="mailto:yazilimveyazilar@gmail.com" class="mail-butonu">yazilimveyazilar@gmail.com</a> adresinden ulaşabilirsiniz.</p>
+   
+   <div id="yorumlar-listesi" style="margin-top: 30px;"></div>
+</div>
+
+<div id="hakkimda" class="tamekransayfa" style="display: none;">
+   
+   <div class="hakkimda-kapsayici" style="text-align: center; max-width: 650px; margin: 0 auto; padding: 20px;">
+       
+       <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Sinem&backgroundColor=ffb3c6" alt="Sinem Tekerlek" style="width: 160px; height: 160px; border-radius: 50%; border: 5px solid var(--buton-kurdele); margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255, 77, 133, 0.3); object-fit: cover;">
+
+       <h2 style="color: var(--buton-kurdele); font-size: 2.5rem; margin-bottom: 10px;">Merhaba, Ben Sinem! 🎀</h2>
+       
+       <p style="color: var(--metin-rengi); font-size: 1.1rem; line-height: 1.8; margin-bottom: 25px;">
+           Üniversite 1. sınıf Ön Yüz (Front-End) yazılım geliştirme öğrencisiyim. Kodların dünyasında kaybolmayı ve hayalimdeki tasarımları gerçeğe dönüştürmeyi çok seviyorum.
+       </p>
+
+       <div style="background-color: var(--kart-arkaplan); padding: 25px; border-radius: 20px; border: 2px dashed var(--cizgiler); margin-bottom: 30px; text-align: left;">
+           <h3 style="color: var(--buton-hover); margin-bottom: 10px; text-align: center;">Hem Kodluyor, Hem Yazıyorum ✍️</h3>
+           <p style="color: var(--metin-rengi); line-height: 1.6; text-align: center;">
+               Lisede yazma yeteneğimi keşfettim ve o zamandan beri kalemimi elimden hiç bırakmadım. Benim için Front-End sadece kod yazmak değil; tıpkı bir hikaye yazar gibi sitelere duygu katmak, insanlara güzel bir dijital deneyim yaşatmaktır.
+           </p>
+       </div>
+
+       <div class="etiketler" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+           <span style="background-color: var(--menuler); color: var(--metin-rengi); padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">💻 HTML / CSS / JS</span>
+           <span style="background-color: var(--menuler); color: var(--metin-rengi); padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">🎀 Web Tasarım</span>
+           <span style="background-color: var(--menuler); color: var(--metin-rengi); padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">📚 Yaratıcı Yazarlık</span>
+           <span style="background-color: var(--menuler); color: var(--metin-rengi); padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">🌸 Hello Kitty Estetiği</span>
+       </div>
+
+   </div>
+
+</div>
+
+
+<div id="hikayeOkuma" class="tamekransayfa" style="display: none; padding: 20px;">
+    
+    <button onclick="sayfaac(event, 'yazilarim')" class="card-btn" style="margin-bottom: 30px; border: none; cursor: pointer; background-color: var(--buton-kurdele); color: rgb(228, 6, 91); padding: 10px 20px; border-radius: 20px; font-size: medium;">
+        ← 
+    </button>
+    
+    <h2 id="okuma-baslik" style="color: var(--buton-hover); margin-bottom: 20px;">Başlık</h2>
+    <div id="okuma-metin" style="margin-bottom: 40px; line-height: 1.8; color: var(--metin-rengi); font-size: 1.1rem;">
+        Hikaye metni buraya gelecek...
+    </div>
+    
+   <div class="yorum-birak-alani">
+    <h3 class="form-baslik">Sen Ne Düşünüyorsun? 💌</h3>
+
+    <div class="giris-uyarisi">
+        <p>Yorum bırakmak için aramıza katılmalısın!</p>
+       <a href="{{ url_for('giris') }}" class="giris-yap-btn" style="text-decoration: none; display: inline-block;">Giriş Yap / Kayıt Ol</a>
+    </div>
+
+    <form id="yorumFormu" class="modern-form">
+    <div class="input-grup">
+        <input type="text" id="isimKutusu" placeholder="Adın veya Rumuzun..." required>
+    </div>
+    <div class="input-grup">
+        <textarea id="yorumKutusu" placeholder="Hikayelerim ve projelerim hakkında ne düşünüyorsun?..." rows="4" required></textarea>
+    </div>
+    <button type="submit" class="gonder-btn">Yorumu Gönder ✨</button>
+</form>
+
+<div id="basari-mesaji" style="display: none; background-color: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin-top: 15px; border: 2px dashed #c3e6cb;">
+    Yorumun başarıyla gönderildi, teşekkürler! 🌸
+</div>
+</div>
+
+</div>
+
+
+<footer class="site-footer">
+    <p>&copy; 2026 Sinem Tekerlek. Tüm hakları saklıdır.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
